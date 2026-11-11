@@ -150,9 +150,12 @@ Perintah ini akan menghasilkan:
 ---
 
 ## 7. Struktur Berkas Lengkap
-- `lift_dfa.py`: Implementasi formal kelas DFA dan simulator CLI interaktif.
-- `index.html`: Simulator grafis visual lift interaktif berbasis web (HTML5, CSS3, JS).
-- `test_lift_dfa.py`: Pengujian unit test dan verifikasi matematis automata.
+- `lift_dfa.py`: Implementasi formal kelas DFA dan simulator CLI interaktif berbasis Python.
+- `lift_gui.py`: Aplikasi GUI desktop interaktif Python berbasis Tkinter bawaan.
+- `index.html`: Berkas HTML utama simulator visual web.
+- `style.css`: Berkas stylesheet terpisah (tata letak, desain kabin lift, animasi pintu, tema gelap).
+- `script.js`: Berkas logika otomata JavaScript terpisah (DFA engine, handler input, skenario otomatis).
+- `test_lift_dfa.py`: Pengujian unit test dan verifikasi matematis automata (completeness, reachability, safety).
 - `export_graphviz.py`: Generator diagram Graphviz (.dot) dan Mermaid (.mmd).
 - `lift_dfa.dot` / `lift_dfa.mmd`: File diagram state otomata.
 - `README.md`: Dokumentasi teori dan panduan penggunaan lengkap.
