@@ -1,5 +1,5 @@
 /**
- * Simulasi Lift Terinspirasi Rocket-007 berbasis Deterministic Finite Automata (DFA)
+ * ELEVATOR DFA SIMULATOR — Tactile Hardware Edition (Teenage Engineering / Braun Style)
  * Memadukan Dinamika Penumpang Gedung & Otomata Formal M = (Q, Σ, δ, q0, F)
  */
 
@@ -9,6 +9,14 @@ const DFA = {
   alphabet: ['GO_1', 'GO_2', 'GO_3', 'OPEN', 'CLOSE'],
   startState: 'L1_CLOSED',
   acceptStates: ['L1_CLOSED', 'L2_CLOSED', 'L3_CLOSED'],
+  stateCodes: {
+    'L1_CLOSED': 'q0',
+    'L1_OPEN': 'q1',
+    'L2_CLOSED': 'q2',
+    'L2_OPEN': 'q3',
+    'L3_CLOSED': 'q4',
+    'L3_OPEN': 'q5'
+  },
   transitions: {
     // Lantai 1
     'L1_CLOSED,OPEN': 'L1_OPEN',
@@ -69,7 +77,7 @@ let stats = {
   cycleCount: 0
 };
 
-const shirtColors = ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4'];
+const shirtColors = ['#ff6b00', '#3b82f6', '#10b981', '#eab308', '#6366f1', '#ec4899', '#14b8a6'];
 
 // Posisi visual CSS (bottom) per lantai
 const floorPositions = {
@@ -104,6 +112,20 @@ function triggerTransition(symbol) {
   executeTransition(symbol);
 }
 
+function handleNodeClick(targetState) {
+  if (isProcessing) return;
+  const { floor: currentFloor, isDoorOpen } = parseState(currentState);
+  const { floor: targetFloor, isDoorOpen: targetOpen } = parseState(targetState);
+
+  if (targetOpen) {
+    triggerTransition('OPEN');
+  } else if (isDoorOpen && currentFloor === targetFloor) {
+    triggerTransition('CLOSE');
+  } else {
+    triggerTransition(`GO_${targetFloor}`);
+  }
+}
+
 function updateUI(prevState, symbol, nextState) {
   const { floor, isDoorOpen } = parseState(nextState);
   const prevInfo = parseState(prevState);
@@ -120,7 +142,6 @@ function updateUI(prevState, symbol, nextState) {
 
   if (cable) {
     cable.style.transition = `height ${0.8 / simSpeed}s cubic-bezier(0.4, 0, 0.2, 1)`;
-    // Tinggi kabel dari top machine room ke atap kabin
     const shaftHeight = 480;
     const carTopFromBottom = floorPositions[floor] + 135;
     const cableLength = shaftHeight - carTopFromBottom + 48;
@@ -134,7 +155,7 @@ function updateUI(prevState, symbol, nextState) {
     }
   }
 
-  // 2. Update Pintu
+  // 2. Update Pintu & Status Text
   const doorsWrapper = document.getElementById('doors-wrapper');
   if (doorsWrapper) {
     const doorElems = doorsWrapper.querySelectorAll('.door');
@@ -149,14 +170,54 @@ function updateUI(prevState, symbol, nextState) {
     }
   }
 
-  // 3. Update Text Label & LED
+  const doorStatusText = document.getElementById('door-status-text');
+  if (doorStatusText) {
+    doorStatusText.innerText = isDoorOpen ? 'TERBUKA (INTERLOCK LOCKED)' : 'TERTUTUP (SAFE)';
+    doorStatusText.style.color = isDoorOpen ? '#d95300' : '#1b1d20';
+  }
+
+  // 3. Update Cabin Roof LED & Hardware Pod Dot-Matrix LED Screen
   const carLed = document.getElementById('car-led');
+  const dir = floor > prevInfo.floor ? '▲' : (floor < prevInfo.floor ? '▼' : '◆');
   if (carLed) {
-    const dir = floor > prevInfo.floor ? '▲' : (floor < prevInfo.floor ? '▼' : '◆');
     carLed.innerText = `FL ${floor} ${dir}`;
   }
 
-  // 4. Update Badge Accept State
+  const ledFloorDigit = document.getElementById('led-floor-digit');
+  const ledArrowUp = document.getElementById('led-arrow-up');
+  const ledArrowDown = document.getElementById('led-arrow-down');
+  const ledStateReadout = document.getElementById('led-state-readout');
+  const ledDoorReadout = document.getElementById('led-door-readout');
+
+  if (ledFloorDigit) ledFloorDigit.innerText = `${floor}`;
+  if (ledArrowUp) {
+    ledArrowUp.classList.toggle('lit', floor > prevInfo.floor || (floor === prevInfo.floor && !isDoorOpen));
+  }
+  if (ledArrowDown) {
+    ledArrowDown.classList.toggle('lit', floor < prevInfo.floor || isDoorOpen);
+  }
+  if (ledStateReadout) {
+    ledStateReadout.innerText = `${DFA.stateCodes[nextState]}:${nextState}`;
+  }
+  if (ledDoorReadout) {
+    ledDoorReadout.innerText = isDoorOpen ? 'DOOR:OPEN' : 'DOOR:CLSD';
+  }
+
+  // 4. Update Tactile Keypad Orange LED Rings & Toggle Switch Pins
+  ['GO_1', 'GO_2', 'GO_3', 'OPEN', 'CLOSE'].forEach(sym => {
+    const well = document.getElementById(`well-${sym}`);
+    if (!well) return;
+    const isActiveFloor = sym === `GO_${floor}`;
+    const isActiveDoor = (sym === 'OPEN' && isDoorOpen) || (sym === 'CLOSE' && !isDoorOpen);
+    well.classList.toggle('active-ring', isActiveFloor || isActiveDoor || sym === symbol);
+  });
+
+  const pinOpen = document.getElementById('toggle-pin-open');
+  const pinClose = document.getElementById('toggle-pin-close');
+  if (pinOpen) pinOpen.classList.toggle('active', isDoorOpen);
+  if (pinClose) pinClose.classList.toggle('active', !isDoorOpen);
+
+  // 5. Update Badge Accept State & Live Delta Pill
   const isAccept = DFA.acceptStates.includes(nextState);
   const badge = document.getElementById('accept-badge');
   if (badge) {
@@ -165,43 +226,75 @@ function updateUI(prevState, symbol, nextState) {
       badge.innerText = 'Accept State (F)';
     } else {
       badge.className = 'status-badge badge-non-accept';
-      badge.innerText = 'Non-Accept (Pintu Terbuka)';
+      badge.innerText = 'Non-Accept (Door Open)';
     }
   }
 
-  // 5. Update State Cards Highlighting & Table Rows
+  const liveDeltaPill = document.getElementById('live-delta-pill');
+  if (liveDeltaPill) {
+    if (symbol) {
+      liveDeltaPill.innerText = `δ(${DFA.stateCodes[prevState]}, ${symbol}) ➔ ${DFA.stateCodes[nextState]} (${nextState})`;
+    } else {
+      liveDeltaPill.innerText = `q₀ = ${nextState}`;
+    }
+  }
+
+  // 6. Update State Cards, SVG Nodes, and Transition Table Rows & Action Cell
+  const colIndexMap = { 'GO_1': 2, 'GO_2': 3, 'GO_3': 4, 'OPEN': 5, 'CLOSE': 6 };
+
   DFA.states.forEach(s => {
     const card = document.getElementById(`card-${s}`);
     if (card) {
-      if (s === nextState) card.classList.add('active');
-      else card.classList.remove('active');
+      card.classList.toggle('active', s === nextState);
     }
 
     const row = document.getElementById(`row-${s}`);
     if (row) {
-      if (s === nextState) row.classList.add('current-row');
-      else row.classList.remove('current-row');
+      const isCurrent = s === nextState;
+      row.classList.toggle('current-row', isCurrent);
+
+      // Clear previous cell highlights
+      Array.from(row.cells).forEach(cell => cell.classList.remove('highlighted-cell'));
+
+      if (isCurrent && symbol && colIndexMap[symbol] !== undefined) {
+        const targetCell = row.cells[colIndexMap[symbol]];
+        if (targetCell) targetCell.classList.add('highlighted-cell');
+      }
+
+      const actionCell = row.querySelector('.action-cell');
+      if (actionCell) {
+        if (isCurrent && symbol) {
+          if (prevState === nextState && symbol.startsWith('GO_') && prevInfo.isDoorOpen) {
+            actionCell.innerText = 'Blocked (Door Open)';
+          } else {
+            actionCell.innerText = `Current: ${DFA.stateCodes[prevState]} ➔ ${symbol} ➔ ${DFA.stateCodes[nextState]}`;
+          }
+        } else if (isCurrent) {
+          actionCell.innerText = 'Current active state';
+        } else {
+          actionCell.innerText = s.includes('OPEN') ? 'Door interlock lock' : `Standby Floor ${s.charAt(1)} [F]`;
+        }
+      }
     }
 
     const svgNode = document.getElementById(`svg-node-${s}`);
     if (svgNode) {
-      if (s === nextState) svgNode.classList.add('active-state');
-      else svgNode.classList.remove('active-state');
+      svgNode.classList.toggle('active-state', s === nextState);
     }
   });
 
-  // 6. Log Entry
+  // 7. Log Entry
   if (symbol) {
     const logBox = document.getElementById('log-box');
     if (logBox) {
       const entry = document.createElement('div');
       entry.className = 'log-entry';
-      
+
       let extraNote = "";
       if (prevState === nextState && symbol.startsWith('GO_') && prevInfo.isDoorOpen) {
-        extraNote = " ⚠️ [SAFETY] Pergerakan dicegah: Pintu sedang terbuka!";
+        extraNote = " ⚠️ [INTERLOCK] Blocked: Door is OPEN!";
       } else if (prevState === nextState) {
-        extraNote = " (Tidak ada perubahan state)";
+        extraNote = " (Self-loop)";
       }
 
       entry.innerHTML = `δ(<span class="state">${prevState}</span>, <span class="sym">${symbol}</span>) <span class="arrow">➔</span> <span class="state">${nextState}</span>${extraNote}`;
@@ -225,8 +318,8 @@ function resetDFA() {
   if (logBox) {
     const entry = document.createElement('div');
     entry.className = 'log-entry';
-    entry.style.color = '#f87171';
-    entry.innerText = `[RESET] DFA di-reset kembali ke q₀ (${DFA.startState})`;
+    entry.style.color = '#fb923c';
+    entry.innerText = `[RESET] System reset to initial state q₀ (${DFA.startState})`;
     logBox.appendChild(entry);
     logBox.scrollTop = logBox.scrollHeight;
   }
@@ -234,7 +327,7 @@ function resetDFA() {
   updateUI(prevState, null, currentState);
 }
 
-// ==================== 4. SISTEM PENUMPANG (ROCKET-007 MODEL) ====================
+// ==================== 4. SISTEM PENUMPANG ====================
 class Passenger {
   constructor(id, fromFloor, toFloor) {
     this.id = id;
@@ -251,7 +344,7 @@ class Passenger {
     el.id = `passenger-${this.id}`;
     el.className = 'passenger';
     el.innerHTML = `
-      <div class="passenger-bubble">➔ Lt ${this.toFloor}</div>
+      <div class="passenger-bubble">➔F${this.toFloor}</div>
       <div class="passenger-body">
         <div class="p-head"></div>
         <div class="p-torso" style="background: ${this.color}"></div>
@@ -309,10 +402,9 @@ function checkPassengerBoardingAndExiting() {
     if (p.elem.parentNode === cabinInterior) {
       cabinInterior.removeChild(p.elem);
     }
-    // Animasi keluar
     if (waitingLine) {
       waitingLine.appendChild(p.elem);
-      p.elem.style.transform = 'translateX(40px)';
+      p.elem.style.transform = 'translateX(35px)';
       p.elem.style.opacity = '0';
       setTimeout(() => {
         if (p.elem.parentNode) p.elem.parentNode.removeChild(p.elem);
@@ -378,45 +470,35 @@ async function dispatchElevator() {
 
   const { floor: currentFloor, isDoorOpen } = parseState(currentState);
 
-  // Tentukan target floor berikutnya:
-  // Prioritas 1: Antar penumpang yang sedang di dalam lift
-  // Prioritas 2: Jemput penumpang yang sedang menunggu
   let targetFloor = currentFloor;
-
   if (ridingPassengers.length > 0) {
     targetFloor = ridingPassengers[0].toFloor;
   } else if (waitingPassengers.length > 0) {
     targetFloor = waitingPassengers[0].fromFloor;
   }
 
-  // Algoritma Dispatcher memanfaatkan DFA:
   isProcessing = true;
 
   try {
-    // 1. Jika pintu terbuka, tutup dulu pintu
     if (isDoorOpen) {
       executeTransition('CLOSE');
       await new Promise(r => setTimeout(r, 800 / simSpeed));
     }
 
-    // 2. Jika belum di target lantai, bergerak ke target lantai
     if (targetFloor !== currentFloor) {
       executeTransition(`GO_${targetFloor}`);
       await new Promise(r => setTimeout(r, 1000 / simSpeed));
     }
 
-    // 3. Buka pintu di lantai tujuan untuk naik/turun
     executeTransition('OPEN');
     await new Promise(r => setTimeout(r, 900 / simSpeed));
 
-    // 4. Tutup pintu setelah proses naik/turun
     executeTransition('CLOSE');
     await new Promise(r => setTimeout(r, 800 / simSpeed));
   } finally {
     isProcessing = false;
   }
 
-  // Lanjutkan dispatch jika masih ada permintaan berikutnya
   if (!isPaused && (passengers.some(p => p.state === 'WAITING' || p.state === 'RIDING'))) {
     setTimeout(dispatchElevator, 300 / simSpeed);
   }
@@ -427,7 +509,8 @@ function togglePlayPause() {
   isPaused = !isPaused;
   const btn = document.getElementById('btn-play-pause');
   if (btn) {
-    btn.innerHTML = isPaused ? '▶ Play' : '⏸ Pause';
+    btn.innerText = isPaused ? '▶ RESUME' : 'RUN / PAUSE';
+    btn.classList.toggle('paused', isPaused);
   }
   if (!isPaused) {
     dispatchElevator();
@@ -439,8 +522,7 @@ function setSpeed(multiplier) {
   [1, 2, 3].forEach(s => {
     const b = document.getElementById(`speed-btn-${s}`);
     if (b) {
-      if (s === multiplier) b.classList.add('active');
-      else b.classList.remove('active');
+      b.classList.toggle('active', s === multiplier);
     }
   });
 }
@@ -450,7 +532,7 @@ function toggleAutoTraffic() {
   const btn = document.getElementById('btn-auto-traffic');
   if (btn) {
     btn.classList.toggle('active', autoTrafficEnabled);
-    btn.innerHTML = autoTrafficEnabled ? '⚡ Auto-Traffic: ON' : '⚡ Auto-Traffic: OFF';
+    btn.innerText = autoTrafficEnabled ? 'AUTO: ON' : 'AUTO: OFF';
   }
 
   if (autoTrafficEnabled) {
@@ -465,7 +547,6 @@ function toggleAutoTraffic() {
   }
 }
 
-// Timer penambahan waktu tunggu penumpang
 setInterval(() => {
   if (!isPaused) {
     passengers.forEach(p => {
@@ -477,20 +558,20 @@ setInterval(() => {
 }, 1000);
 
 // ==================== 7. PRESET STRING TESTING (DFA) ====================
-async function runPreset(sequence, title = "Skenario") {
+async function runPreset(sequence, title = "Scenario") {
   if (isProcessing) return;
   isProcessing = true;
 
   const statusEl = document.getElementById('preset-status');
-  const buttons = document.querySelectorAll('.btn, .btn-preset');
+  const buttons = document.querySelectorAll('.mech-key, .btn-preset');
   buttons.forEach(b => b.disabled = true);
 
   const logBox = document.getElementById('log-box');
   if (logBox) {
     const startEntry = document.createElement('div');
     startEntry.className = 'log-entry';
-    startEntry.style.color = '#fbbf24';
-    startEntry.innerText = `[BATCH TEST] Memulai: ${title} (${sequence.join(' ➔ ')})`;
+    startEntry.style.color = '#ff851b';
+    startEntry.innerText = `[BATCH] ${title}: (${sequence.join(' ➔ ')})`;
     logBox.appendChild(startEntry);
     logBox.scrollTop = logBox.scrollHeight;
   }
@@ -498,7 +579,7 @@ async function runPreset(sequence, title = "Skenario") {
   for (let i = 0; i < sequence.length; i++) {
     const symbol = sequence[i];
     if (statusEl) {
-      statusEl.innerText = `⏳ Menjalankan [${i + 1}/${sequence.length}]: ${symbol}...`;
+      statusEl.innerText = `STEP [${i + 1}/${sequence.length}]: ${symbol}`;
     }
 
     executeTransition(symbol);
@@ -507,8 +588,8 @@ async function runPreset(sequence, title = "Skenario") {
 
   const isAccept = DFA.acceptStates.includes(currentState);
   if (statusEl) {
-    statusEl.innerHTML = `✅ <strong>Selesai!</strong> State: ${currentState} (${isAccept ? 'Accept State' : 'Non-Accept'})`;
-    statusEl.style.color = isAccept ? '#34d399' : '#fbbf24';
+    statusEl.innerText = `DONE: ${currentState} (${isAccept ? 'ACCEPT' : 'NON-ACCEPT'})`;
+    statusEl.style.color = isAccept ? '#15803d' : '#b84a00';
   }
 
   buttons.forEach(b => b.disabled = false);
@@ -528,10 +609,10 @@ function runCustomString() {
     return;
   }
 
-  runPreset(tokens, `Kustom: [${tokens.join(' ')}]`);
+  runPreset(tokens, `Custom [${tokens.join(' ')}]`);
 }
 
-// ==================== 8. SHORTCUT KEYBOARD (ROCKET-007 STYLE) ====================
+// ==================== 8. SHORTCUT KEYBOARD ====================
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
 

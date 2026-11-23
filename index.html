@@ -3,396 +3,543 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulasi Lift DFA - Multi-Floor Building Edition</title>
+  <title>ELEVATOR DFA SIMULATOR — Tactile Hardware Edition</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <!-- TOP HEADER & SIMULATION TOOLBAR -->
-  <header>
-    <div class="header-title">
-      <h1>🛗 Simulasi Gedung Lift & Deterministic State Automata (DFA)</h1>
-      <p>Model Formal Otomata: M = (Q, Σ, δ, q₀, F) | Terinspirasi Simulasi Gedung Dinamis</p>
+  <!-- TOP ANODIZED HARDWARE BAR (TEENAGE ENGINEERING / BRAUN STYLE) -->
+  <header class="hw-topbar">
+    <div class="topbar-left">
+      <div class="menu-bars" title="Tactile Hardware System">
+        <span></span><span></span><span></span>
+      </div>
+      <div class="header-title">
+        <h1>ELEVATOR DFA SIMULATOR</h1>
+        <span class="header-model-tag">MODEL TE-DFA03 // M = (Q, Σ, δ, q₀, F)</span>
+      </div>
     </div>
 
-    <!-- TOOLBAR & DATA MONITORS (ROCKET-007 STYLE) -->
+    <!-- TELEMETRY & HARDWARE CONTROLS -->
     <div class="sim-toolbar">
       <div class="stats-group">
         <div class="stat-chip">
-          <span class="stat-label">Terlayani</span>
+          <span class="stat-label">SERVED</span>
           <span id="stat-served" class="stat-val">0</span>
         </div>
         <div class="stat-chip">
-          <span class="stat-label">Menunggu</span>
-          <span id="stat-waiting" class="stat-val" style="color: #f59e0b;">0</span>
+          <span class="stat-label">WAITING</span>
+          <span id="stat-waiting" class="stat-val accent-orange">0</span>
         </div>
         <div class="stat-chip">
-          <span class="stat-label">Beban Kabin</span>
-          <span id="stat-load" class="stat-val" style="color: #38bdf8;">0/4</span>
+          <span class="stat-label">CABIN LOAD</span>
+          <span id="stat-load" class="stat-val">0/4</span>
         </div>
         <div class="stat-chip">
-          <span class="stat-label">Avg Tunggu</span>
-          <span id="stat-avg-wait" class="stat-val" style="color: #34d399;">0.0s</span>
+          <span class="stat-label">AVG WAIT</span>
+          <span id="stat-avg-wait" class="stat-val">0.0s</span>
         </div>
       </div>
 
+      <!-- Decorative Hardware Icons (matches reference topbar) -->
+      <div class="hw-status-icons" aria-hidden="true">
+        <span class="hw-icon" title="LED Matrix Power">☼</span>
+        <span class="hw-icon" title="Battery / Bus Level">▰▰▰</span>
+        <span class="hw-icon" title="Fader / Clock Sync">🎚</span>
+      </div>
+
       <div class="sim-btn-group">
-        <button id="btn-play-pause" class="btn-sm" onclick="togglePlayPause()">⏸ Pause</button>
-        <button id="speed-btn-1" class="btn-sm active" onclick="setSpeed(1)">1x</button>
-        <button id="speed-btn-2" class="btn-sm" onclick="setSpeed(2)">2x</button>
-        <button id="speed-btn-3" class="btn-sm" onclick="setSpeed(3)">3x</button>
-        <button class="btn-sm" style="background: #0284c7; border-color: #38bdf8;" onclick="spawnPassenger()">+ Penumpang</button>
-        <button id="btn-auto-traffic" class="btn-sm" onclick="toggleAutoTraffic()">⚡ Auto-Traffic: OFF</button>
+        <button id="speed-btn-1" class="btn-sm active" onclick="setSpeed(1)">1X</button>
+        <button id="speed-btn-2" class="btn-sm" onclick="setSpeed(2)">2X</button>
+        <button id="speed-btn-3" class="btn-sm" onclick="setSpeed(3)">3X</button>
+        <button class="btn-sm" onclick="spawnPassenger()">+ PAX</button>
+        <button id="btn-auto-traffic" class="btn-sm" onclick="toggleAutoTraffic()">AUTO: OFF</button>
+        <button id="btn-play-pause" class="btn-run-pause" onclick="togglePlayPause()">RUN / PAUSE</button>
       </div>
     </div>
   </header>
 
-  <!-- MAIN WRAPPER (2 KOLOM: GEDUNG SIMULASI VS PANEL ANALISIS DFA) -->
-  <div class="main-wrapper">
+  <!-- MAIN CHASSIS GRID (2 COLUMNS: LEFT = ELEVATOR SHAFT & CONTROL POD | RIGHT = DFA DIAGRAM & TABLE) -->
+  <main class="main-wrapper">
 
-    <!-- KOLOM KIRI: GEDUNG CUTAWAY MULTI-LANTAI (ROCKET-007 STYLE) -->
-    <div class="panel">
+    <!-- ==================== LEFT PANEL: ELEVATOR SHAFT & MECHANICAL CONTROL UNIT ==================== -->
+    <section class="panel hw-panel left-main-panel">
+      <span class="screw tl"></span>
+      <span class="screw tr"></span>
+      <span class="screw bl"></span>
+      <span class="screw br"></span>
+
       <div class="panel-title">
-        <span>Model Fisik Gedung & Penumpang</span>
-        <span style="font-size: 0.78rem; color: #94a3b8;">Shortcut: [Spasi] Pause | [1/2/3] Speed | [P] Penumpang | [R] Reset</span>
+        <span>Elevator Shaft</span>
+        <span class="panel-subtitle">KEY: [SPACE] RUN/PAUSE · [1/2/3] SPEED · [P] +PAX · [R] RESET</span>
       </div>
 
-      <div class="building-cutaway">
-        <!-- Ruang Mesin / Pulley Atas -->
-        <div class="machine-room">
-          <span class="machine-label">⚙️ MACHINE ROOM / MOTOR CONTROLLER</span>
-          <div id="pulley-wheel" class="pulley-wheel"></div>
-        </div>
-
-        <!-- Wadah Shaft & Lantai -->
-        <div class="floors-container">
-          
-          <!-- Kabel Gantung Lift -->
-          <div id="suspension-cable" class="cable"></div>
-
-          <!-- LANTAI 3 -->
-          <div class="floor-level" id="floor-3">
-            <div class="floor-corridor">
-              <div class="floor-badge">🏢 LANTAI 3</div>
-              <div id="waiting-line-3" class="waiting-line"></div>
-              <!-- Tombol panggil dinding -->
-              <div class="wall-call-box">
-                <button id="wall-btn-3" class="wall-btn" onclick="spawnPassenger(3)">▼</button>
-              </div>
+      <div class="left-panel-body">
+        <!-- BAGIAN KIRI: SCHEMATIC & PHYSICAL ELEVATOR SHAFT -->
+        <div class="shaft-column">
+          <div class="building-cutaway">
+            <!-- Machine Room / Pulley Atas -->
+            <div class="machine-room">
+              <span class="machine-label">⚙ DRIVE MOTOR // TRACTION PULLEY</span>
+              <div id="pulley-wheel" class="pulley-wheel"></div>
             </div>
-          </div>
 
-          <!-- LANTAI 2 -->
-          <div class="floor-level" id="floor-2">
-            <div class="floor-corridor">
-              <div class="floor-badge">🏢 LANTAI 2</div>
-              <div id="waiting-line-2" class="waiting-line"></div>
-              <div class="wall-call-box">
-                <button id="wall-btn-2" class="wall-btn" onclick="spawnPassenger(2)">▲</button>
-              </div>
-            </div>
-          </div>
+            <!-- Wadah Shaft & Lantai (Tinggi 480px untuk presisi animasi kabin) -->
+            <div class="floors-container">
+              <!-- Kabel Gantung Lift -->
+              <div id="suspension-cable" class="cable"></div>
 
-          <!-- LANTAI 1 / LOBBY -->
-          <div class="floor-level" id="floor-1">
-            <div class="floor-corridor">
-              <div class="floor-badge">🏛️ LOBBY (LANTAI 1)</div>
-              <div id="waiting-line-1" class="waiting-line"></div>
-              <div class="wall-call-box">
-                <button id="wall-btn-1" class="wall-btn" onclick="spawnPassenger(1)">▲</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- SHAFT LIFT & KABIN LIFT -->
-          <div class="elevator-shaft">
-            <div class="guide-rail rail-left"></div>
-            <div class="guide-rail rail-right"></div>
-
-            <div id="elevator-car" class="elevator-car">
-              <div class="car-roof">
-                <span id="car-led" class="car-led-display">FL 1 ◆</span>
-                <span id="car-capacity-tag" class="car-capacity-tag">[0/4]</span>
-              </div>
-              <div id="doors-wrapper" class="doors-wrapper">
-                <div id="cabin-interior" class="car-interior">
-                  <!-- Penumpang di dalam kabin akan dirender di sini -->
+              <!-- LANTAI 3 -->
+              <div class="floor-level" id="floor-3">
+                <div class="floor-scale-mark"><span>3</span></div>
+                <div class="floor-corridor">
+                  <div class="floor-badge">FL 03 // UPPER</div>
+                  <div id="waiting-line-3" class="waiting-line"></div>
+                  <div class="wall-call-box">
+                    <button id="wall-btn-3" class="wall-btn" title="Panggil Lift di Lantai 3" onclick="spawnPassenger(3)">▼</button>
+                  </div>
                 </div>
-                <div class="door door-left"></div>
-                <div class="door door-right"></div>
+              </div>
+
+              <!-- LANTAI 2 -->
+              <div class="floor-level" id="floor-2">
+                <div class="floor-scale-mark"><span>2</span></div>
+                <div class="floor-corridor">
+                  <div class="floor-badge">FL 02 // MID</div>
+                  <div id="waiting-line-2" class="waiting-line"></div>
+                  <div class="wall-call-box">
+                    <button id="wall-btn-2" class="wall-btn" title="Panggil Lift di Lantai 2" onclick="spawnPassenger(2)">▲</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- LANTAI 1 / LOBBY -->
+              <div class="floor-level" id="floor-1">
+                <div class="floor-scale-mark"><span>1</span></div>
+                <div class="floor-corridor">
+                  <div class="floor-badge">FL 01 // LOBBY</div>
+                  <div id="waiting-line-1" class="waiting-line"></div>
+                  <div class="wall-call-box">
+                    <button id="wall-btn-1" class="wall-btn" title="Panggil Lift di Lantai 1" onclick="spawnPassenger(1)">▲</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SHAFT LIFT & KABIN LIFT -->
+              <div class="elevator-shaft">
+                <div class="guide-rail rail-left"></div>
+                <div class="guide-rail rail-right"></div>
+
+                <div id="elevator-car" class="elevator-car">
+                  <div class="car-top-bumper"></div>
+                  <div class="car-roof">
+                    <span id="car-led" class="car-led-display">FL 1 ◆</span>
+                    <span id="car-capacity-tag" class="car-capacity-tag">[0/4]</span>
+                  </div>
+                  <div id="doors-wrapper" class="doors-wrapper">
+                    <div id="cabin-interior" class="car-interior"></div>
+                    <div class="door door-left"></div>
+                    <div class="door door-right"></div>
+                  </div>
+                  <div class="car-bottom-bumper"></div>
+
+                  <!-- Orange Glowing LED Bar & Callout (Matches Reference Image) -->
+                  <div class="car-orange-beacon" title="Current Cabin Position">
+                    <div class="beacon-pill"></div>
+                    <div class="beacon-label">current<br>position</div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
 
-        </div>
-      </div>
-
-      <div style="margin-top: 10px; font-size: 0.8rem; color: #94a3b8; display: flex; justify-content: space-between;">
-        <span>Status Pintu: <strong id="door-status-text" style="color: #cbd5e1;">TERTUTUP</strong></span>
-        <span>Kapasitas Kabin: <strong style="color: #38bdf8;">Maksimal 4 Orang</strong></span>
-      </div>
-    </div>
-
-    <!-- KOLOM KANAN: PANEL KONTROL, STATUS DFA, PRESET & TABEL TRANSISI -->
-    <div class="panel">
-      <div class="panel-title">
-        <span>Kontrol DFA & Tabel Transisi δ</span>
-        <span id="accept-badge" class="status-badge badge-accept">Accept State (F)</span>
-      </div>
-
-      <!-- PANEL KONTROL ALFABET INPUT Σ -->
-      <div class="controls-grid">
-        <button class="btn btn-floor" onclick="triggerTransition('GO_3')">
-          <span>▲ Lt 3</span>
-        </button>
-        <button class="btn btn-floor" onclick="triggerTransition('GO_2')">
-          <span>◆ Lt 2</span>
-        </button>
-        <button class="btn btn-floor" onclick="triggerTransition('GO_1')">
-          <span>▼ Lt 1</span>
-        </button>
-        <button class="btn btn-door" onclick="triggerTransition('OPEN')">
-          <span>⯈|⯇ Buka</span>
-        </button>
-        <button class="btn btn-door" onclick="triggerTransition('CLOSE')">
-          <span>⯇|⯈ Tutup</span>
-        </button>
-        <button class="btn btn-sm" style="background: #0284c7; border-color: #38bdf8;" onclick="dispatchElevator()">
-          <span>⚡ Jalankan</span>
-        </button>
-        <button class="btn btn-reset" onclick="resetDFA()">
-          <span>↺ Reset DFA ke State Awal (q₀)</span>
-        </button>
-      </div>
-
-      <!-- SKENARIO PRESET STRING TESTING -->
-      <div class="preset-section">
-        <div class="preset-title">Skenario Otomatis (String Test):</div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
-          <button id="preset-normal" class="btn-preset" onclick="runPreset(['OPEN', 'CLOSE', 'GO_2', 'OPEN', 'CLOSE', 'GO_3'], 'Normal: Naik 1➔2➔3')">
-            ▶ Normal: 1 ➔ 2 ➔ 3
-          </button>
-          <button id="preset-safety" class="btn-preset" onclick="runPreset(['OPEN', 'GO_2'], 'Safety Test: Jalan saat buka')">
-            ⚠ Safety: Jalan saat buka
-          </button>
-          <button id="preset-direct" class="btn-preset" style="grid-column: span 2;" onclick="runPreset(['GO_3', 'OPEN', 'CLOSE', 'GO_1'], 'Langsung: 1 ➔ 3 ➔ 1')">
-            ▶ Langsung: Lt 1 ➔ Lt 3 ➔ Buka/Tutup ➔ Lt 1
-          </button>
+          <div class="shaft-footer-bar">
+            <span>DOOR INTERLOCK: <strong id="door-status-text">TERTUTUP (SAFE)</strong></span>
+            <span>MAX LOAD: <strong>4 PAX</strong></span>
+          </div>
         </div>
 
-        <div id="preset-status" style="font-size: 0.8rem; color: #38bdf8; min-height: 20px; margin-top: 4px; font-weight: 500;"></div>
+        <!-- BAGIAN KANAN: TACTILE HARDWARE CONTROL MODULE (BRAUN / TE POD) -->
+        <div class="hardware-control-pod">
+          <span class="screw pod-screw tl"></span>
+          <span class="screw pod-screw tr"></span>
+          <span class="screw pod-screw bl"></span>
+          <span class="screw pod-screw br"></span>
 
-        <!-- Custom Input String Test -->
-        <div style="margin-top: 8px; border-top: 1px dashed #334155; padding-top: 8px;">
-          <div style="font-size: 0.78rem; color: #94a3b8; margin-bottom: 4px;">Uji Rangkaian Simbol Kustom (Pisah spasi):</div>
-          <div style="display: flex; gap: 6px;">
-            <input id="custom-string-input" type="text" placeholder="Contoh: OPEN CLOSE GO_2" style="flex: 1; background: #090d16; border: 1px solid #334155; color: #f8fafc; padding: 5px 8px; border-radius: 4px; font-size: 0.8rem; font-family: monospace;">
-            <button class="btn btn-preset" style="width: auto; margin-bottom: 0; padding: 5px 10px; font-size: 0.8rem;" onclick="runCustomString()">Jalankan</button>
+          <!-- DOT-MATRIX LED DISPLAY SCREEN -->
+          <div class="led-display-bezel">
+            <div class="led-display-screen">
+              <div class="led-matrix-grid"></div>
+              <div class="led-main-row">
+                <div class="led-ghost-bg">8</div>
+                <div id="led-floor-digit" class="led-floor-digit">1</div>
+                <div class="led-arrows-col">
+                  <span id="led-arrow-up" class="led-arrow">▲</span>
+                  <span id="led-arrow-down" class="led-arrow">▼</span>
+                </div>
+              </div>
+              <div class="led-sub-row">
+                <span id="led-state-readout" class="led-chip">L1_CLOSED</span>
+                <span id="led-door-readout" class="led-chip">DOOR:CLSD</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- TACTILE MECHANICAL PUSH-BUTTON KEYPAD (2 COLUMNS) -->
+          <div class="mech-keypad" role="group" aria-label="DFA Input Keypad">
+            <!-- Row 1: Floor 3 & Door Open -->
+            <div class="mech-key-well" id="well-GO_3">
+              <button class="mech-key" id="key-GO_3" onclick="triggerTransition('GO_3')" title="Input Σ: GO_3 (Ke Lantai 3)">
+                <span class="key-num">3</span>
+                <span class="key-sub">GO_3</span>
+              </button>
+            </div>
+            <div class="mech-key-well orange-ring" id="well-OPEN">
+              <button class="mech-key" id="key-OPEN" onclick="triggerTransition('OPEN')" title="Input Σ: OPEN (Buka Pintu)">
+                <span class="key-num">◄►</span>
+                <span class="key-sub">OPEN</span>
+              </button>
+            </div>
+
+            <!-- Row 2: Floor 2 & Door Close -->
+            <div class="mech-key-well" id="well-GO_2">
+              <button class="mech-key" id="key-GO_2" onclick="triggerTransition('GO_2')" title="Input Σ: GO_2 (Ke Lantai 2)">
+                <span class="key-num">2</span>
+                <span class="key-sub">GO_2</span>
+              </button>
+            </div>
+            <div class="mech-key-well orange-ring active-ring" id="well-CLOSE">
+              <button class="mech-key" id="key-CLOSE" onclick="triggerTransition('CLOSE')" title="Input Σ: CLOSE (Tutup Pintu)">
+                <span class="key-num">►◄</span>
+                <span class="key-sub">CLOSE</span>
+              </button>
+            </div>
+
+            <!-- Row 3: Floor 1 & Auto Dispatch -->
+            <div class="mech-key-well orange-ring active-ring" id="well-GO_1">
+              <button class="mech-key" id="key-GO_1" onclick="triggerTransition('GO_1')" title="Input Σ: GO_1 (Ke Lantai 1)">
+                <span class="key-num">1</span>
+                <span class="key-sub">GO_1</span>
+              </button>
+            </div>
+            <div class="mech-key-well orange-ring" id="well-DISPATCH">
+              <button class="mech-key" onclick="dispatchElevator()" title="Jalankan Antrean Penumpang">
+                <span class="key-num">⚡</span>
+                <span class="key-sub">RUN Q</span>
+              </button>
+            </div>
+
+            <!-- Row 4: Spawn Passenger & Reset q0 -->
+            <div class="mech-key-well">
+              <button class="mech-key" onclick="spawnPassenger()" title="Tambah Penumpang Acak">
+                <span class="key-num">+P</span>
+                <span class="key-sub">SPAWN</span>
+              </button>
+            </div>
+            <div class="mech-key-well">
+              <button class="mech-key" onclick="resetDFA()" title="Reset DFA ke State Awal q₀ (L1_CLOSED)">
+                <span class="key-num">q₀</span>
+                <span class="key-sub">RESET</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- BOTTOM MECHANICAL TOGGLE SWITCHES (DOOR OPEN / DOOR CLOSE) -->
+          <div class="toggle-switches-row">
+            <div class="hw-toggle-unit" onclick="triggerTransition('OPEN')" title="Toggle Buka Pintu (OPEN)">
+              <span class="toggle-label">DOOR<br>OPEN</span>
+              <div class="toggle-slot-wrapper">
+                <span class="toggle-arrow">▲</span>
+                <div class="toggle-slot">
+                  <div id="toggle-pin-open" class="toggle-pin"></div>
+                </div>
+                <span class="toggle-arrow">▼</span>
+              </div>
+            </div>
+
+            <div class="hw-toggle-unit" onclick="triggerTransition('CLOSE')" title="Toggle Tutup Pintu (CLOSE)">
+              <div class="toggle-slot-wrapper">
+                <span class="toggle-arrow">▲</span>
+                <div class="toggle-slot">
+                  <div id="toggle-pin-close" class="toggle-pin active"></div>
+                </div>
+                <span class="toggle-arrow">▼</span>
+              </div>
+              <span class="toggle-label">DOOR<br>CLOSE</span>
+            </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <!-- KARTU STATE BADGES -->
-      <div style="font-size: 0.8rem; margin: 10px 0 6px 0; color: #94a3b8;">
-        Himpunan State Q = 6 States:
-      </div>
-      <div class="state-cards-grid">
-        <div id="card-L1_CLOSED" class="state-card active">
-          <div class="state-name">L1_CLOSED</div>
-          <div class="state-desc">Lt 1 [q₀, F]</div>
-        </div>
-        <div id="card-L2_CLOSED" class="state-card">
-          <div class="state-name">L2_CLOSED</div>
-          <div class="state-desc">Lt 2 [F]</div>
-        </div>
-        <div id="card-L3_CLOSED" class="state-card">
-          <div class="state-name">L3_CLOSED</div>
-          <div class="state-desc">Lt 3 [F]</div>
-        </div>
-        <div id="card-L1_OPEN" class="state-card">
-          <div class="state-name">L1_OPEN</div>
-          <div class="state-desc">Lt 1 (Buka)</div>
-        </div>
-        <div id="card-L2_OPEN" class="state-card">
-          <div class="state-name">L2_OPEN</div>
-          <div class="state-desc">Lt 2 (Buka)</div>
-        </div>
-        <div id="card-L3_OPEN" class="state-card">
-          <div class="state-name">L3_OPEN</div>
-          <div class="state-desc">Lt 3 (Buka)</div>
-        </div>
-      </div>
+    <!-- ==================== RIGHT COLUMN: DFA SIMULATOR & STATE TRANSITION TABLE ==================== -->
+    <div class="right-column-stack">
 
-      <!-- TABEL TRANSISI DELTA -->
-      <div style="font-size: 0.82rem; font-weight: 600; color: #cbd5e1; margin-top: 6px;">
-        Tabel Transisi δ(State, Simbol):
-      </div>
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>State (Q)</th>
-              <th>GO_1</th>
-              <th>GO_2</th>
-              <th>GO_3</th>
-              <th>OPEN</th>
-              <th>CLOSE</th>
-            </tr>
-          </thead>
-          <tbody id="transition-tbody">
-            <tr id="row-L1_CLOSED" class="current-row">
-              <td>L1_CLOSED</td>
-              <td>L1_CLOSED</td>
-              <td>L2_CLOSED</td>
-              <td>L3_CLOSED</td>
-              <td>L1_OPEN</td>
-              <td>L1_CLOSED</td>
-            </tr>
-            <tr id="row-L1_OPEN">
-              <td>L1_OPEN</td>
-              <td>L1_OPEN</td>
-              <td>L1_OPEN</td>
-              <td>L1_OPEN</td>
-              <td>L1_OPEN</td>
-              <td>L1_CLOSED</td>
-            </tr>
-            <tr id="row-L2_CLOSED">
-              <td>L2_CLOSED</td>
-              <td>L1_CLOSED</td>
-              <td>L2_CLOSED</td>
-              <td>L3_CLOSED</td>
-              <td>L2_OPEN</td>
-              <td>L2_CLOSED</td>
-            </tr>
-            <tr id="row-L2_OPEN">
-              <td>L2_OPEN</td>
-              <td>L2_OPEN</td>
-              <td>L2_OPEN</td>
-              <td>L2_OPEN</td>
-              <td>L2_OPEN</td>
-              <td>L2_CLOSED</td>
-            </tr>
-            <tr id="row-L3_CLOSED">
-              <td>L3_CLOSED</td>
-              <td>L1_CLOSED</td>
-              <td>L2_CLOSED</td>
-              <td>L3_CLOSED</td>
-              <td>L3_OPEN</td>
-              <td>L3_CLOSED</td>
-            </tr>
-            <tr id="row-L3_OPEN">
-              <td>L3_OPEN</td>
-              <td>L3_OPEN</td>
-              <td>L3_OPEN</td>
-              <td>L3_OPEN</td>
-              <td>L3_OPEN</td>
-              <td>L3_CLOSED</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+      <!-- TOP-RIGHT PANEL: DFA SIMULATOR (STATE DIAGRAM) -->
+      <section class="panel hw-panel">
+        <span class="screw tl"></span>
+        <span class="screw tr"></span>
+        <span class="screw bl"></span>
+        <span class="screw br"></span>
 
-      <!-- LOG TRANSISI -->
-      <div id="log-box" class="log-box">
-        <div class="log-entry">[INITIAL] Sistem simulasi gedung lift dimulai pada q₀ = L1_CLOSED</div>
-      </div>
+        <div class="panel-title">
+          <span>DFA Simulator</span>
+          <div class="title-badges">
+            <span id="live-delta-pill" class="delta-pill">q₀ = L1_CLOSED</span>
+            <span id="accept-badge" class="status-badge badge-accept">Accept State (F)</span>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE SVG STATE DIAGRAM -->
+        <div class="diagram-container">
+          <svg class="diagram-svg" viewBox="0 0 880 265" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#2c2e33" />
+              </marker>
+              <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#ff6b00" />
+              </marker>
+            </defs>
+
+            <!-- Start Arrow q0 -->
+            <path d="M 45 170 L 116 170" stroke="#1f2124" stroke-width="2.2" fill="none" marker-end="url(#arrow)" />
+            <text x="52" y="160" class="svg-edge-label" font-weight="bold">q₀</text>
+
+            <!-- Transisi Vertikal: Lantai 1 (CLOSED <-> OPEN) -->
+            <path d="M 146 132 L 146 95" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="112" y="117" class="svg-edge-label">OPEN</text>
+            <path d="M 174 95 L 174 132" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="180" y="117" class="svg-edge-label">CLOSE</text>
+
+            <!-- Transisi Vertikal: Lantai 2 (CLOSED <-> OPEN) -->
+            <path d="M 436 132 L 436 95" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="402" y="117" class="svg-edge-label">OPEN</text>
+            <path d="M 464 95 L 464 132" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="470" y="117" class="svg-edge-label">CLOSE</text>
+
+            <!-- Transisi Vertikal: Lantai 3 (CLOSED <-> OPEN) -->
+            <path d="M 726 132 L 726 95" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="692" y="117" class="svg-edge-label">OPEN</text>
+            <path d="M 754 95 L 754 132" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="760" y="117" class="svg-edge-label">CLOSE</text>
+
+            <!-- Transisi Horizontal: L1_CLOSED <-> L2_CLOSED -->
+            <path d="M 198 160 L 408 160" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="303" y="152" class="svg-edge-label" text-anchor="middle">GO_2</text>
+            <path d="M 408 180 L 198 180" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="303" y="195" class="svg-edge-label" text-anchor="middle">GO_1</text>
+
+            <!-- Transisi Horizontal: L2_CLOSED <-> L3_CLOSED -->
+            <path d="M 488 160 L 698 160" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="593" y="152" class="svg-edge-label" text-anchor="middle">GO_3</text>
+            <path d="M 698 180 L 488 180" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="593" y="195" class="svg-edge-label" text-anchor="middle">GO_2</text>
+
+            <!-- Transisi Melengkung Bawah: L1_CLOSED <-> L3_CLOSED -->
+            <path d="M 160 208 C 300 256, 600 256, 738 208" class="svg-edge" marker-end="url(#arrow)" />
+            <text x="450" y="252" class="svg-edge-label" text-anchor="middle">GO_3 / GO_1 (Direct Floor Jump)</text>
+
+            <!-- NODES: PINTU TERBUKA (BARIS ATAS - NON-ACCEPT) -->
+            <g id="svg-node-L1_OPEN" class="svg-node" onclick="handleNodeClick('L1_OPEN')">
+              <circle cx="160" cy="56" r="32" class="outer-circle" />
+              <text x="160" y="53" class="node-code">q1</text>
+              <text x="160" y="67" class="node-sub">L1_OPEN</text>
+            </g>
+
+            <g id="svg-node-L2_OPEN" class="svg-node" onclick="handleNodeClick('L2_OPEN')">
+              <circle cx="450" cy="56" r="32" class="outer-circle" />
+              <text x="450" y="53" class="node-code">q3</text>
+              <text x="450" y="67" class="node-sub">L2_OPEN</text>
+            </g>
+
+            <g id="svg-node-L3_OPEN" class="svg-node" onclick="handleNodeClick('L3_OPEN')">
+              <circle cx="740" cy="56" r="32" class="outer-circle" />
+              <text x="740" y="53" class="node-code">q5</text>
+              <text x="740" y="67" class="node-sub">L3_OPEN</text>
+            </g>
+
+            <!-- NODES: PINTU TERTUTUP / ACCEPT STATES (BARIS BAWAH) -->
+            <g id="svg-node-L1_CLOSED" class="svg-node is-accept active-state" onclick="handleNodeClick('L1_CLOSED')">
+              <circle cx="160" cy="170" r="35" class="outer-circle" />
+              <circle cx="160" cy="170" r="30" class="inner-circle" />
+              <text x="160" y="166" class="node-code">q0</text>
+              <text x="160" y="181" class="node-sub">L1_CLOSED</text>
+              <text x="160" y="222" class="floor-caption">Floor 1 [F]</text>
+            </g>
+
+            <g id="svg-node-L2_CLOSED" class="svg-node is-accept" onclick="handleNodeClick('L2_CLOSED')">
+              <circle cx="450" cy="170" r="35" class="outer-circle" />
+              <circle cx="450" cy="170" r="30" class="inner-circle" />
+              <text x="450" y="166" class="node-code">q2</text>
+              <text x="450" y="181" class="node-sub">L2_CLOSED</text>
+              <text x="450" y="222" class="floor-caption">Floor 2 [F]</text>
+            </g>
+
+            <g id="svg-node-L3_CLOSED" class="svg-node is-accept" onclick="handleNodeClick('L3_CLOSED')">
+              <circle cx="740" cy="170" r="35" class="outer-circle" />
+              <circle cx="740" cy="170" r="30" class="inner-circle" />
+              <text x="740" y="166" class="node-code">q4</text>
+              <text x="740" y="181" class="node-sub">L3_CLOSED</text>
+              <text x="740" y="222" class="floor-caption">Floor 3 [F]</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- COMPACT STATE CARDS STRIP (Q = 6 STATES) -->
+        <div class="state-cards-grid">
+          <div id="card-L1_CLOSED" class="state-card active" onclick="handleNodeClick('L1_CLOSED')">
+            <div class="state-name">q0 · L1_CLOSED</div>
+            <div class="state-desc">Floor 1 [q₀, F]</div>
+          </div>
+          <div id="card-L2_CLOSED" class="state-card" onclick="handleNodeClick('L2_CLOSED')">
+            <div class="state-name">q2 · L2_CLOSED</div>
+            <div class="state-desc">Floor 2 [F]</div>
+          </div>
+          <div id="card-L3_CLOSED" class="state-card" onclick="handleNodeClick('L3_CLOSED')">
+            <div class="state-name">q4 · L3_CLOSED</div>
+            <div class="state-desc">Floor 3 [F]</div>
+          </div>
+          <div id="card-L1_OPEN" class="state-card" onclick="handleNodeClick('L1_OPEN')">
+            <div class="state-name">q1 · L1_OPEN</div>
+            <div class="state-desc">Floor 1 (Open)</div>
+          </div>
+          <div id="card-L2_OPEN" class="state-card" onclick="handleNodeClick('L2_OPEN')">
+            <div class="state-name">q3 · L2_OPEN</div>
+            <div class="state-desc">Floor 2 (Open)</div>
+          </div>
+          <div id="card-L3_OPEN" class="state-card" onclick="handleNodeClick('L3_OPEN')">
+            <div class="state-name">q5 · L3_OPEN</div>
+            <div class="state-desc">Floor 3 (Open)</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM-RIGHT PANEL: STATE TRANSITION TABLE & BATCH TESTER -->
+      <section class="panel hw-panel">
+        <span class="screw tl"></span>
+        <span class="screw tr"></span>
+        <span class="screw bl"></span>
+        <span class="screw br"></span>
+
+        <div class="panel-title">
+          <span>State Transition Table</span>
+          <span class="panel-subtitle">δ : Q × Σ → Q // SAFETY INTERLOCK ACTIVE</span>
+        </div>
+
+        <!-- FORMAL DELTA TRANSITION TABLE (MATCHES REFERENCE ORANGE HIGHLIGHT ROW) -->
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th class="led-col">Q</th>
+                <th>Current State</th>
+                <th>GO_1</th>
+                <th>GO_2</th>
+                <th>GO_3</th>
+                <th>OPEN</th>
+                <th>CLOSE</th>
+                <th>Action / Status</th>
+              </tr>
+            </thead>
+            <tbody id="transition-tbody">
+              <tr id="row-L1_CLOSED" class="current-row">
+                <td class="led-col"><span class="row-led"></span><span class="q-code">q0</span></td>
+                <td>L1_CLOSED</td>
+                <td>L1_CLOSED</td>
+                <td>L2_CLOSED</td>
+                <td>L3_CLOSED</td>
+                <td>L1_OPEN</td>
+                <td>L1_CLOSED</td>
+                <td class="action-cell">Current state [q₀, F]</td>
+              </tr>
+              <tr id="row-L1_OPEN">
+                <td class="led-col"><span class="row-led"></span><span class="q-code">q1</span></td>
+                <td>L1_OPEN</td>
+                <td>L1_OPEN</td>
+                <td>L1_OPEN</td>
+                <td>L1_OPEN</td>
+                <td>L1_OPEN</td>
+                <td>L1_CLOSED</td>
+                <td class="action-cell">Door interlock lock</td>
+              </tr>
+              <tr id="row-L2_CLOSED">
+                <td class="led-col"><span class="row-led"></span><span class="q-code">q2</span></td>
+                <td>L2_CLOSED</td>
+                <td>L1_CLOSED</td>
+                <td>L2_CLOSED</td>
+                <td>L3_CLOSED</td>
+                <td>L2_OPEN</td>
+                <td>L2_CLOSED</td>
+                <td class="action-cell">Ready at Floor 2 [F]</td>
+              </tr>
+              <tr id="row-L2_OPEN">
+                <td class="led-col"><span class="row-led"></span><span class="q-code">q3</span></td>
+                <td>L2_OPEN</td>
+                <td>L2_OPEN</td>
+                <td>L2_OPEN</td>
+                <td>L2_OPEN</td>
+                <td>L2_OPEN</td>
+                <td>L2_CLOSED</td>
+                <td class="action-cell">Door interlock lock</td>
+              </tr>
+              <tr id="row-L3_CLOSED">
+                <td class="led-col"><span class="row-led"></span><span class="q-code">q4</span></td>
+                <td>L3_CLOSED</td>
+                <td>L1_CLOSED</td>
+                <td>L2_CLOSED</td>
+                <td>L3_CLOSED</td>
+                <td>L3_OPEN</td>
+                <td>L3_CLOSED</td>
+                <td class="action-cell">Ready at Floor 3 [F]</td>
+              </tr>
+              <tr id="row-L3_OPEN">
+                <td class="led-col"><span class="row-led"></span><span class="q-code">q5</span></td>
+                <td>L3_OPEN</td>
+                <td>L3_OPEN</td>
+                <td>L3_OPEN</td>
+                <td>L3_OPEN</td>
+                <td>L3_OPEN</td>
+                <td>L3_CLOSED</td>
+                <td class="action-cell">Door interlock lock</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- HARDWARE SEQUENCE TESTER & SERIAL LOG -->
+        <div class="bottom-diagnostics-grid">
+          <div class="preset-section">
+            <div class="preset-header">
+              <span class="preset-title">STRING SEQUENCE TESTER (Σ*)</span>
+              <span id="preset-status" class="preset-status"></span>
+            </div>
+            <div class="preset-btn-row">
+              <button id="preset-normal" class="btn-preset" onclick="runPreset(['OPEN', 'CLOSE', 'GO_2', 'OPEN', 'CLOSE', 'GO_3'], 'Normal: 1➔2➔3')">
+                ▶ 1 ➔ 2 ➔ 3
+              </button>
+              <button id="preset-safety" class="btn-preset" onclick="runPreset(['OPEN', 'GO_2'], 'Safety Interlock Test')">
+                ⚠ Safety Lock
+              </button>
+              <button id="preset-direct" class="btn-preset" onclick="runPreset(['GO_3', 'OPEN', 'CLOSE', 'GO_1'], 'Direct: 1➔3➔1')">
+                ▶ 1 ➔ 3 ➔ 1
+              </button>
+            </div>
+            <div class="custom-string-bar">
+              <input id="custom-string-input" type="text" placeholder="Custom Σ*: OPEN CLOSE GO_2 GO_3">
+              <button class="btn-preset btn-exec" onclick="runCustomString()">EXEC</button>
+            </div>
+          </div>
+
+          <!-- SERIAL LOG MONITOR -->
+          <div id="log-box" class="log-box">
+            <div class="log-entry">[INIT] TE-DFA03 Hardware Controller ready at q₀ = L1_CLOSED</div>
+          </div>
+        </div>
+      </section>
+
     </div>
-
-  </div>
-
-  <!-- PANEL BAWAH: DIAGRAM GRAF STATE DFA INTERAKTIF -->
-  <div class="panel diagram-panel">
-    <div class="panel-title">
-      <span>Diagram Graf State DFA (Automata State Diagram)</span>
-      <span style="font-size: 0.78rem; color: #94a3b8; font-weight: normal;">Lingkaran Ganda = Accept State (F) | Neon = State Aktif</span>
-    </div>
-
-    <div class="diagram-container">
-      <svg class="diagram-svg" viewBox="0 0 900 270" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="#64748b" />
-          </marker>
-          <marker id="arrow-cyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-            <path d="M 0 1 L 9 5 L 0 9 z" fill="#38bdf8" />
-          </marker>
-        </defs>
-
-        <!-- Garis Start q0 -->
-        <path d="M 60 180 L 122 180" stroke="#38bdf8" stroke-width="2" fill="none" marker-end="url(#arrow-cyan)" />
-        <text x="75" y="172" class="svg-edge-label" fill="#38bdf8" font-weight="bold">Start (q₀)</text>
-
-        <!-- Transisi Vertikal: Lantai 1 -->
-        <path d="M 148 145 L 148 105" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="115" y="128" class="svg-edge-label">OPEN</text>
-        <path d="M 172 105 L 172 145" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="176" y="128" class="svg-edge-label">CLOSE</text>
-
-        <!-- Transisi Vertikal: Lantai 2 -->
-        <path d="M 438 145 L 438 105" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="405" y="128" class="svg-edge-label">OPEN</text>
-        <path d="M 462 105 L 462 145" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="466" y="128" class="svg-edge-label">CLOSE</text>
-
-        <!-- Transisi Vertikal: Lantai 3 -->
-        <path d="M 728 145 L 728 105" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="695" y="128" class="svg-edge-label">OPEN</text>
-        <path d="M 752 105 L 752 145" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="756" y="128" class="svg-edge-label">CLOSE</text>
-
-        <!-- Transisi Horizontal: L1_CLOSED <-> L2_CLOSED -->
-        <path d="M 195 170 L 412 170" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="300" y="163" class="svg-edge-label" text-anchor="middle">GO_2 ➔</text>
-        <path d="M 412 190 L 195 190" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="300" y="202" class="svg-edge-label" text-anchor="middle">↞ GO_1</text>
-
-        <!-- Transisi Horizontal: L2_CLOSED <-> L3_CLOSED -->
-        <path d="M 485 170 L 702 170" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="590" y="163" class="svg-edge-label" text-anchor="middle">GO_3 ➔</text>
-        <path d="M 702 190 L 485 190" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="590" y="202" class="svg-edge-label" text-anchor="middle">↞ GO_2</text>
-
-        <!-- Transisi Melengkung Bawah: L1_CLOSED <-> L3_CLOSED -->
-        <path d="M 160 216 C 300 270, 600 270, 738 217" class="svg-edge" marker-end="url(#arrow)" />
-        <text x="450" y="260" class="svg-edge-label" text-anchor="middle">GO_3 / GO_1 (Direct Jump)</text>
-
-        <!-- NODES: PINTU TERBUKA (BARIS ATAS) -->
-        <g id="svg-node-L1_OPEN" class="svg-node" onclick="triggerTransition('OPEN')">
-          <circle cx="160" cy="70" r="32" class="outer-circle" />
-          <text x="160" y="70">L1_OPEN</text>
-        </g>
-
-        <g id="svg-node-L2_OPEN" class="svg-node" onclick="triggerTransition('OPEN')">
-          <circle cx="450" cy="70" r="32" class="outer-circle" />
-          <text x="450" y="70">L2_OPEN</text>
-        </g>
-
-        <g id="svg-node-L3_OPEN" class="svg-node" onclick="triggerTransition('OPEN')">
-          <circle cx="740" cy="70" r="32" class="outer-circle" />
-          <text x="740" y="70">L3_OPEN</text>
-        </g>
-
-        <!-- NODES: PINTU TERTUTUP / ACCEPT STATES (BARIS BAWAH) -->
-        <g id="svg-node-L1_CLOSED" class="svg-node is-accept active-state" onclick="triggerTransition('CLOSE')">
-          <circle cx="160" cy="180" r="34" class="outer-circle" />
-          <circle cx="160" cy="180" r="29" class="inner-circle" />
-          <text x="160" y="180">L1_CLOSED</text>
-        </g>
-
-        <g id="svg-node-L2_CLOSED" class="svg-node is-accept" onclick="triggerTransition('GO_2')">
-          <circle cx="450" cy="180" r="34" class="outer-circle" />
-          <circle cx="450" cy="180" r="29" class="inner-circle" />
-          <text x="450" y="180">L2_CLOSED</text>
-        </g>
-
-        <g id="svg-node-L3_CLOSED" class="svg-node is-accept" onclick="triggerTransition('GO_3')">
-          <circle cx="740" cy="180" r="34" class="outer-circle" />
-          <circle cx="740" cy="180" r="29" class="inner-circle" />
-          <text x="740" y="180">L3_CLOSED</text>
-        </g>
-      </svg>
-    </div>
-  </div>
+  </main>
 
   <script src="script.js"></script>
 </body>
