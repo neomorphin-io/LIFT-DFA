@@ -98,7 +98,7 @@ stateDiagram-v2
 ### A. Menjalankan CLI Python
 Pastikan Python 3 sudah terinstal:
 ```bash
-python lift_dfa.py
+python python/lift_dfa.py
 ```
 
 Fitur CLI:
@@ -132,7 +132,7 @@ Tersedia unit test menggunakan framework `unittest` bawaan Python untuk memverif
 
 Jalankan test suite:
 ```bash
-python -m unittest test_lift_dfa.py
+python -m unittest discover -s python
 ```
 
 ---
@@ -141,22 +141,25 @@ python -m unittest test_lift_dfa.py
 
 Untuk menyertakan diagram state pada laporan atau presentasi, jalankan:
 ```bash
-python export_graphviz.py
+python python/export_graphviz.py
 ```
 Perintah ini akan menghasilkan:
-- `lift_dfa.dot` (Format Graphviz untuk dirender menjadi PNG/SVG/PDF).
-- `lift_dfa.mmd` (Format Mermaid untuk Markdown/Notion/GitHub).
+- `diagrams/lift_dfa.dot` (Format Graphviz untuk dirender menjadi PNG/SVG/PDF).
+- `diagrams/lift_dfa.mmd` (Format Mermaid untuk Markdown/Notion/GitHub).
 
 ---
 
 ## 7. Struktur Berkas Lengkap
-- `lift_dfa.py`: Implementasi formal kelas DFA dan simulator CLI interaktif berbasis Python.
-- `lift_gui.py`: Aplikasi GUI desktop interaktif Python berbasis Tkinter bawaan.
-- `index.html`: Berkas HTML utama simulator visual web.
-- `style.css`: Berkas stylesheet terpisah (tata letak, desain kabin lift, animasi pintu, tema gelap).
-- `script.js`: Berkas logika otomata JavaScript terpisah (DFA engine, handler input, skenario otomatis).
-- `test_lift_dfa.py`: Pengujian unit test dan verifikasi matematis automata (completeness, reachability, safety).
-- `export_graphviz.py`: Generator diagram Graphviz (.dot) dan Mermaid (.mmd).
-- `lift_dfa.dot` / `lift_dfa.mmd`: File diagram state otomata.
+- **Web Simulator (Root — siap untuk GitHub Pages):**
+  - `index.html`: Berkas HTML utama simulator visual web.
+  - `style.css`: Stylesheet Tactile Hardware (Teenage Engineering / Braun style).
+  - `script.js`: Logika otomata JavaScript (DFA engine, handler input, simulasi penumpang).
+- **Python CLI, GUI & Testing (`python/`):**
+  - `python/lift_dfa.py`: Implementasi formal kelas DFA dan simulator CLI interaktif berbasis Python.
+  - `python/lift_gui.py`: Aplikasi GUI desktop interaktif Python berbasis Tkinter bawaan.
+  - `python/test_lift_dfa.py`: Pengujian unit test dan verifikasi matematis automata (completeness, reachability, safety).
+  - `python/export_graphviz.py`: Generator diagram Graphviz (`.dot`) dan Mermaid (`.mmd`).
+- **Diagram Output (`diagrams/`):**
+  - `diagrams/lift_dfa.dot` & `diagrams/lift_dfa.mmd`: File diagram state otomata.
 - `README.md`: Dokumentasi teori dan panduan penggunaan lengkap.
 

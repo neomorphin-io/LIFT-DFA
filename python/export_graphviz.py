@@ -3,6 +3,7 @@ Ekspor Diagram DFA ke Format Graphviz (.dot) dan Mermaid (.mmd)
 Berguna untuk laporan, skripsi, tugas kuliah, atau presentasi.
 """
 
+from pathlib import Path
 from lift_dfa import create_elevator_dfa
 
 
@@ -77,7 +78,9 @@ def export_mermaid(dfa, filename="lift_dfa.mmd"):
 
 
 if __name__ == "__main__":
+    diagrams_dir = Path(__file__).resolve().parent.parent / "diagrams"
+    diagrams_dir.mkdir(exist_ok=True)
     dfa = create_elevator_dfa()
-    export_dot(dfa, "lift_dfa.dot")
-    export_mermaid(dfa, "lift_dfa.mmd")
+    export_dot(dfa, str(diagrams_dir / "lift_dfa.dot"))
+    export_mermaid(dfa, str(diagrams_dir / "lift_dfa.mmd"))
 
