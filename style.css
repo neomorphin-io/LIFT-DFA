@@ -72,21 +72,6 @@ body {
   gap: 14px;
 }
 
-.menu-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 4px;
-}
-
-.menu-bars span {
-  display: block;
-  width: 18px;
-  height: 2px;
-  background: #9ca3af;
-  border-radius: 1px;
-}
-
 .header-title {
   display: flex;
   align-items: baseline;
@@ -102,75 +87,12 @@ body {
   text-transform: uppercase;
 }
 
-.header-model-tag {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.72rem;
-  color: var(--te-orange-bright);
-  background: rgba(255, 107, 0, 0.12);
-  border: 1px solid rgba(255, 107, 0, 0.35);
-  padding: 2px 7px;
-  border-radius: 3px;
-  letter-spacing: 0.6px;
-}
-
 /* Telemetry & Toolbar Controls */
 .sim-toolbar {
   display: flex;
   align-items: center;
   gap: 14px;
   flex-wrap: wrap;
-}
-
-.stats-group {
-  display: flex;
-  gap: 6px;
-}
-
-.stat-chip {
-  background: #121316;
-  border: 1px solid #34373c;
-  border-radius: 4px;
-  padding: 4px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 72px;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
-}
-
-.stat-label {
-  font-size: 0.6rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: #8b929e;
-  letter-spacing: 0.7px;
-}
-
-.stat-val {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #e5e7eb;
-}
-
-.stat-val.accent-orange {
-  color: var(--te-orange-bright);
-}
-
-.hw-status-icons {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: #9ca3af;
-  font-size: 0.85rem;
-  padding: 0 6px;
-  border-left: 1px solid #34373c;
-  border-right: 1px solid #34373c;
-}
-
-.hw-icon {
-  opacity: 0.85;
-  font-family: monospace;
 }
 
 .sim-btn-group {
@@ -270,43 +192,6 @@ body {
     0 6px 16px rgba(0, 0, 0, 0.38);
 }
 
-/* Realistic Metallic Phillips Screws */
-.screw {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #e5e7eb 0%, #9ca3af 55%, #4b5563 100%);
-  border: 1px solid #374151;
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 1px 1px rgba(255, 255, 255, 0.5);
-  z-index: 5;
-}
-
-.screw::before,
-.screw::after {
-  content: '';
-  position: absolute;
-  background: #374151;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.screw::before {
-  width: 7px;
-  height: 1.4px;
-}
-
-.screw::after {
-  width: 1.4px;
-  height: 7px;
-}
-
-.screw.tl { top: 8px; left: 8px; }
-.screw.tr { top: 8px; right: 8px; }
-.screw.bl { bottom: 8px; left: 8px; }
-.screw.br { bottom: 8px; right: 8px; }
-
 .panel-title {
   font-size: 1.08rem;
   font-weight: 700;
@@ -319,14 +204,6 @@ body {
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.panel-subtitle {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-  letter-spacing: 0.3px;
 }
 
 /* ==================== LEFT PANEL: SHAFT + HARDWARE CONTROL POD ==================== */
@@ -379,22 +256,13 @@ body {
   position: relative;
 }
 
-.machine-label {
-  font-size: 0.68rem;
-  color: #9ca3af;
-  font-family: 'Consolas', monospace;
-  letter-spacing: 0.5px;
-  position: absolute;
-  left: 12px;
-}
-
 .pulley-wheel {
   width: 30px;
   height: 30px;
   border: 3px solid #9ca3af;
   border-radius: 50%;
   position: absolute;
-  right: 68px;
+  left: 59px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -472,21 +340,6 @@ body {
     linear-gradient(0deg, rgba(0, 0, 0, 0.04) 1px, transparent 1px);
   background-size: 16px 16px;
   overflow: hidden;
-}
-
-.floor-badge {
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  background: rgba(35, 37, 41, 0.08);
-  border: 1px solid rgba(35, 37, 41, 0.25);
-  padding: 2px 7px;
-  border-radius: 3px;
-  font-family: 'Consolas', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #2c2f34;
-  z-index: 2;
 }
 
 .waiting-line {
@@ -634,7 +487,7 @@ body {
   width: 2.5px;
   background: #2e3136;
   z-index: 10;
-  right: 96px;
+  left: 73px;
 }
 
 /* Physical Metallic Elevator Car (Matches Reference Schematic Cabin) */
@@ -775,19 +628,6 @@ body {
   text-transform: uppercase;
 }
 
-.shaft-footer-bar {
-  margin-top: 10px;
-  padding: 6px 10px;
-  background: rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
-  font-family: 'Consolas', monospace;
-  font-size: 0.74rem;
-  color: var(--ink-mid);
-  display: flex;
-  justify-content: space-between;
-}
-
 /* ==================== HARDWARE CONTROL POD (RIGHT SIDE OF LEFT PANEL) ==================== */
 .hardware-control-pod {
   background: var(--pod-bg);
@@ -804,11 +644,6 @@ body {
     inset 0 -3px 6px rgba(0, 0, 0, 0.28),
     0 8px 18px rgba(0, 0, 0, 0.32);
 }
-
-.pod-screw.tl { top: 10px; left: 10px; }
-.pod-screw.tr { top: 10px; right: 10px; }
-.pod-screw.bl { bottom: 10px; left: 10px; }
-.pod-screw.br { bottom: 10px; right: 10px; }
 
 /* Recessed Dot-Matrix LED Display */
 .led-display-bezel {
@@ -892,26 +727,6 @@ body {
 .led-arrow.lit {
   color: #ff7b00;
   text-shadow: 0 0 8px #ff6b00, 0 0 14px #ff6b00;
-}
-
-.led-sub-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 6px;
-  padding-top: 5px;
-  border-top: 1px solid rgba(255, 119, 0, 0.22);
-  position: relative;
-  z-index: 1;
-}
-
-.led-chip {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.66rem;
-  font-weight: 700;
-  color: #ff8c24;
-  letter-spacing: 0.6px;
-  text-shadow: 0 0 6px rgba(255, 107, 0, 0.6);
 }
 
 /* 2-Column Tactile Mechanical Keypad */
@@ -1081,17 +896,6 @@ body {
   gap: 8px;
 }
 
-.delta-pill {
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.74rem;
-  font-weight: 700;
-  background: #232529;
-  color: #f3f4f6;
-  padding: 3px 9px;
-  border-radius: 4px;
-  border: 1px solid #4b4f56;
-}
-
 .status-badge {
   display: inline-flex;
   align-items: center;
@@ -1211,57 +1015,6 @@ body {
   font-family: 'Consolas', 'Courier New', monospace;
 }
 
-/* Compact State Cards Strip */
-.state-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  margin-top: 10px;
-}
-
-@media (max-width: 900px) {
-  .state-cards-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.state-card {
-  background: #c6c9ce;
-  border: 1.5px solid #4a4d52;
-  border-radius: 4px;
-  padding: 5px 4px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.state-card:hover {
-  background: #bec2c7;
-}
-
-.state-card.active {
-  background: rgba(255, 107, 0, 0.24);
-  border-color: #d95300;
-  box-shadow: inset 0 0 0 1px var(--te-orange);
-}
-
-.state-name {
-  font-family: 'Consolas', monospace;
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #1b1d20;
-}
-
-.state-card.active .state-name {
-  color: #9a3412;
-}
-
-.state-desc {
-  font-size: 0.6rem;
-  color: #4b5563;
-  margin-top: 1px;
-}
-
 /* ==================== STATE TRANSITION TABLE (BRAUN TECHNICAL GRID) ==================== */
 .table-wrapper {
   overflow-x: auto;
@@ -1333,135 +1086,3 @@ td.highlighted-cell {
   font-weight: 900;
   outline: 1.5px solid #d95300;
 }
-
-.action-cell {
-  font-family: 'Inter', 'Segoe UI', sans-serif;
-  font-size: 0.72rem;
-  color: #2c2f34;
-}
-
-/* ==================== BOTTOM DIAGNOSTICS: SEQUENCE TESTER & SERIAL LOG ==================== */
-.bottom-diagnostics-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 12px;
-  margin-top: 12px;
-}
-
-@media (max-width: 760px) {
-  .bottom-diagnostics-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.preset-section {
-  background: rgba(0, 0, 0, 0.05);
-  border: 1px solid #4a4d52;
-  border-radius: 4px;
-  padding: 8px 10px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-}
-
-.preset-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-
-.preset-title {
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #2c2f34;
-  letter-spacing: 0.5px;
-}
-
-.preset-status {
-  font-family: 'Consolas', monospace;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #b84a00;
-}
-
-.preset-btn-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 5px;
-}
-
-.btn-preset {
-  background: linear-gradient(180deg, #e5e7eb 0%, #c8ccd1 100%);
-  border: 1px solid #3a3d42;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(0, 0, 0, 0.2);
-  padding: 5px 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #1b1d20;
-  border-radius: 3px;
-  cursor: pointer;
-  text-align: center;
-  transition: all 0.15s;
-}
-
-.btn-preset:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ff851b 0%, #ff6b00 100%);
-  color: #111215;
-  border-color: #b84a00;
-}
-
-.btn-preset:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.custom-string-bar {
-  display: flex;
-  gap: 5px;
-}
-
-.custom-string-bar input {
-  flex: 1;
-  background: #1b1d20;
-  border: 1px solid #4a4d52;
-  color: #ff8c24;
-  padding: 4px 8px;
-  border-radius: 3px;
-  font-size: 0.72rem;
-  font-family: 'Consolas', monospace;
-}
-
-.custom-string-bar input::placeholder {
-  color: #6b7280;
-}
-
-.btn-exec {
-  padding: 4px 10px;
-  background: #232529;
-  color: #f3f4f6;
-}
-
-/* Recessed Hardware Serial Log Monitor */
-.log-box {
-  background: #141518;
-  border: 1.5px solid #3a3d42;
-  border-radius: 4px;
-  height: 92px;
-  overflow-y: auto;
-  padding: 6px 8px;
-  font-family: 'Consolas', 'Courier New', monospace;
-  font-size: 0.68rem;
-  color: #d1d5db;
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
-}
-
-.log-entry {
-  margin-bottom: 3px;
-  line-height: 1.35;
-}
-
-.log-entry .arrow { color: var(--te-orange-bright); font-weight: bold; }
-.log-entry .state { color: #fde047; font-weight: bold; }
-.log-entry .sym { color: #fb923c; font-weight: bold; }
