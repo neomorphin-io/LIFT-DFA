@@ -1,16 +1,7 @@
 const DFA = {
   states: ['L1_CLOSED', 'L1_OPEN', 'L2_CLOSED', 'L2_OPEN', 'L3_CLOSED', 'L3_OPEN'],
-  alphabet: ['GO_1', 'GO_2', 'GO_3', 'OPEN', 'CLOSE'],
   startState: 'L1_CLOSED',
   acceptStates: ['L1_CLOSED', 'L2_CLOSED', 'L3_CLOSED'],
-  stateCodes: {
-    'L1_CLOSED': 'q0',
-    'L1_OPEN': 'q1',
-    'L2_CLOSED': 'q2',
-    'L2_OPEN': 'q3',
-    'L3_CLOSED': 'q4',
-    'L3_OPEN': 'q5'
-  },
   transitions: {
     'L1_CLOSED,OPEN': 'L1_OPEN',
     'L1_CLOSED,CLOSE': 'L1_CLOSED',
@@ -84,8 +75,6 @@ function executeTransition(symbol) {
 
   updateUI(prevState, symbol, nextState);
   checkPassengerBoardingAndExiting();
-
-  return { prevState, nextState };
 }
 
 function triggerTransition(symbol) {
@@ -414,8 +403,6 @@ function toggleAutoTraffic() {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return;
-
   if (e.code === 'Space') {
     e.preventDefault();
     togglePlayPause();

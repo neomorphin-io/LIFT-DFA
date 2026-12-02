@@ -25,7 +25,7 @@
 
   <main class="main-wrapper">
 
-    <section class="panel hw-panel left-main-panel">
+    <section class="hw-panel left-main-panel">
       <div class="panel-title">
         <span>Elevator Shaft</span>
       </div>
@@ -40,7 +40,7 @@
             <div class="floors-container">
               <div id="suspension-cable" class="cable"></div>
 
-              <div class="floor-level" id="floor-3">
+              <div class="floor-level">
                 <div class="floor-scale-mark"><span>3</span></div>
                 <div class="floor-corridor">
                   <div id="waiting-line-3" class="waiting-line"></div>
@@ -50,7 +50,7 @@
                 </div>
               </div>
 
-              <div class="floor-level" id="floor-2">
+              <div class="floor-level">
                 <div class="floor-scale-mark"><span>2</span></div>
                 <div class="floor-corridor">
                   <div id="waiting-line-2" class="waiting-line"></div>
@@ -60,7 +60,7 @@
                 </div>
               </div>
 
-              <div class="floor-level" id="floor-1">
+              <div class="floor-level">
                 <div class="floor-scale-mark"><span>1</span></div>
                 <div class="floor-corridor">
                   <div id="waiting-line-1" class="waiting-line"></div>
@@ -114,33 +114,33 @@
 
           <div class="mech-keypad" role="group" aria-label="DFA Input Keypad">
             <div class="mech-key-well" id="well-GO_3">
-              <button class="mech-key" id="key-GO_3" onclick="triggerTransition('GO_3')" title="Input Σ: GO_3 (Ke Lantai 3)">
+              <button class="mech-key" onclick="triggerTransition('GO_3')" title="Input Σ: GO_3 (Ke Lantai 3)">
                 <span class="key-num">3</span>
                 <span class="key-sub">GO_3</span>
               </button>
             </div>
             <div class="mech-key-well orange-ring" id="well-OPEN">
-              <button class="mech-key" id="key-OPEN" onclick="triggerTransition('OPEN')" title="Input Σ: OPEN (Buka Pintu)">
+              <button class="mech-key" onclick="triggerTransition('OPEN')" title="Input Σ: OPEN (Buka Pintu)">
                 <span class="key-num">◄►</span>
                 <span class="key-sub">OPEN</span>
               </button>
             </div>
 
             <div class="mech-key-well" id="well-GO_2">
-              <button class="mech-key" id="key-GO_2" onclick="triggerTransition('GO_2')" title="Input Σ: GO_2 (Ke Lantai 2)">
+              <button class="mech-key" onclick="triggerTransition('GO_2')" title="Input Σ: GO_2 (Ke Lantai 2)">
                 <span class="key-num">2</span>
                 <span class="key-sub">GO_2</span>
               </button>
             </div>
             <div class="mech-key-well orange-ring active-ring" id="well-CLOSE">
-              <button class="mech-key" id="key-CLOSE" onclick="triggerTransition('CLOSE')" title="Input Σ: CLOSE (Tutup Pintu)">
+              <button class="mech-key" onclick="triggerTransition('CLOSE')" title="Input Σ: CLOSE (Tutup Pintu)">
                 <span class="key-num">►◄</span>
                 <span class="key-sub">CLOSE</span>
               </button>
             </div>
 
             <div class="mech-key-well orange-ring active-ring" id="well-GO_1">
-              <button class="mech-key" id="key-GO_1" onclick="triggerTransition('GO_1')" title="Input Σ: GO_1 (Ke Lantai 1)">
+              <button class="mech-key" onclick="triggerTransition('GO_1')" title="Input Σ: GO_1 (Ke Lantai 1)">
                 <span class="key-num">1</span>
                 <span class="key-sub">GO_1</span>
               </button>
@@ -182,7 +182,7 @@
 
     <div class="right-column-stack">
 
-      <section class="panel hw-panel">
+      <section class="hw-panel">
         <div class="panel-title">
           <span>DFA Simulator</span>
           <div class="title-badges">
@@ -277,7 +277,7 @@
         </div>
       </section>
 
-      <section class="panel hw-panel">
+      <section class="hw-panel">
         <div class="panel-title">
           <span>State Transition Table</span>
         </div>
@@ -294,7 +294,7 @@
                 <th>CLOSE</th>
               </tr>
             </thead>
-            <tbody id="transition-tbody">
+            <tbody>
               <tr id="row-L1_CLOSED" class="current-row">
                 <td class="led-col"><span class="row-led"></span><span class="q-code">q0</span></td>
                 <td>L1_CLOSED</td>

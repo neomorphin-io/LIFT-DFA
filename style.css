@@ -1,28 +1,13 @@
 :root {
   --chassis-bg: #2b2d31;
   --topbar-bg: #1b1c1f;
-  --panel-bg: #d5d7da;
   --panel-bg-grad: linear-gradient(165deg, #dfe1e4 0%, #cfd2d6 55%, #c5c8cc 100%);
-  --panel-border: #3a3d42;
   --panel-inner-hi: rgba(255, 255, 255, 0.72);
-
   --pod-bg: linear-gradient(180deg, #b8bcc2 0%, #9ea3aa 50%, #afb4ba 100%);
-  --pod-border: #4f5359;
-
   --te-orange: #ff6b00;
   --te-orange-bright: #ff851b;
-  --te-orange-glow: rgba(255, 107, 0, 0.55);
-  --te-orange-soft: rgba(255, 107, 0, 0.22);
-  --te-amber-led: #ff7700;
-
   --ink-dark: #1b1d20;
-  --ink-mid: #3a3d42;
-  --ink-muted: #5c6066;
   --ink-light: #f3f4f6;
-
-  --ok-green: #16a34a;
-  --warn-amber: #d97706;
-  --danger-red: #dc2626;
 }
 
 * {
@@ -104,7 +89,7 @@ body {
   transition: all 0.15s ease;
 }
 
-.btn-sm:hover:not(:disabled) {
+.btn-sm:hover {
   background: linear-gradient(180deg, #4b4f57 0%, #373a40 100%);
   color: #ffffff;
 }
@@ -754,20 +739,15 @@ body {
   user-select: none;
 }
 
-.mech-key:hover:not(:disabled) {
+.mech-key:hover {
   background: linear-gradient(145deg, #cfd3d9 0%, #9ca1a9 52%, #b9bec5 100%);
 }
 
-.mech-key:active:not(:disabled) {
+.mech-key:active {
   transform: translateY(2px) scale(0.98);
   box-shadow:
     inset 0 2px 4px rgba(0, 0, 0, 0.45),
     0 1px 1px rgba(0, 0, 0, 0.4);
-}
-
-.mech-key:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
 }
 
 .key-num {
