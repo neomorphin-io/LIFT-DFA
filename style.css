@@ -1,9 +1,4 @@
-/* ==========================================================================
-   ELEVATOR DFA SIMULATOR — TACTILE HARDWARE THEME (TEENAGE ENGINEERING / BRAUN)
-   ========================================================================== */
-
 :root {
-  /* Anodized Chassis & Brushed Aluminum Palette */
   --chassis-bg: #2b2d31;
   --topbar-bg: #1b1c1f;
   --panel-bg: #d5d7da;
@@ -11,24 +6,20 @@
   --panel-border: #3a3d42;
   --panel-inner-hi: rgba(255, 255, 255, 0.72);
 
-  /* Hardware Pod (Brushed Gunmetal / Silver) */
   --pod-bg: linear-gradient(180deg, #b8bcc2 0%, #9ea3aa 50%, #afb4ba 100%);
   --pod-border: #4f5359;
 
-  /* Teenage Engineering / Braun Safety Orange & LED Accents */
   --te-orange: #ff6b00;
   --te-orange-bright: #ff851b;
   --te-orange-glow: rgba(255, 107, 0, 0.55);
   --te-orange-soft: rgba(255, 107, 0, 0.22);
   --te-amber-led: #ff7700;
 
-  /* Technical Ink & Typography */
   --ink-dark: #1b1d20;
   --ink-mid: #3a3d42;
   --ink-muted: #5c6066;
   --ink-light: #f3f4f6;
 
-  /* Status Colors */
   --ok-green: #16a34a;
   --warn-amber: #d97706;
   --danger-red: #dc2626;
@@ -52,7 +43,6 @@ body {
   padding-bottom: 24px;
 }
 
-/* ==================== TOP ANODIZED HARDWARE BAR ==================== */
 .hw-topbar {
   background: var(--topbar-bg);
   border-bottom: 2px solid #111214;
@@ -87,7 +77,6 @@ body {
   text-transform: uppercase;
 }
 
-/* Telemetry & Toolbar Controls */
 .sim-toolbar {
   display: flex;
   align-items: center;
@@ -127,7 +116,6 @@ body {
   box-shadow: 0 0 8px rgba(255, 107, 0, 0.45);
 }
 
-/* Tactile Silver RUN / PAUSE Hardware Key (Matches Top-Right of Reference Image) */
 .btn-run-pause {
   background: linear-gradient(180deg, #d8dade 0%, #adb2b8 100%);
   color: #181a1d;
@@ -156,7 +144,6 @@ body {
   box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4), 0 0 10px rgba(255, 107, 0, 0.5);
 }
 
-/* ==================== MAIN CHASSIS LAYOUT ==================== */
 .main-wrapper {
   max-width: 1540px;
   margin: 16px auto 0 auto;
@@ -179,7 +166,6 @@ body {
   gap: 16px;
 }
 
-/* Brushed Aluminum Panels with Corner Screws */
 .hw-panel {
   background: var(--panel-bg-grad);
   border: 2px solid #232528;
@@ -206,7 +192,6 @@ body {
   gap: 8px;
 }
 
-/* ==================== LEFT PANEL: SHAFT + HARDWARE CONTROL POD ==================== */
 .left-main-panel {
   display: flex;
   flex-direction: column;
@@ -232,7 +217,6 @@ body {
   justify-content: space-between;
 }
 
-/* Technical Schematic + Cutaway Elevator Shaft */
 .building-cutaway {
   background: #cfd2d6;
   border: 2px solid #2e3136;
@@ -244,7 +228,6 @@ body {
   flex-direction: column;
 }
 
-/* Overhead Traction Machine Room */
 .machine-room {
   height: 48px;
   background: #232529;
@@ -286,7 +269,6 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* Floors Container (Keep 480px height for exact JS cabin coordinates) */
 .floors-container {
   display: flex;
   flex-direction: column;
@@ -306,7 +288,6 @@ body {
   border-bottom: 6px solid #2e3136;
 }
 
-/* Technical Scale Number on Left (3 -, 2 -, 1 -) */
 .floor-scale-mark {
   width: 34px;
   border-right: 1.5px solid rgba(46, 49, 54, 0.35);
@@ -327,7 +308,6 @@ body {
   color: #4b5563;
 }
 
-/* Corridor Area */
 .floor-corridor {
   flex: 1;
   display: flex;
@@ -351,7 +331,6 @@ body {
   margin-left: 6px;
 }
 
-/* Passenger Avatars */
 .passenger {
   display: flex;
   flex-direction: column;
@@ -417,7 +396,6 @@ body {
   border-radius: 2px;
 }
 
-/* Tactile Wall Call Box */
 .wall-call-box {
   position: absolute;
   right: 8px;
@@ -457,7 +435,6 @@ body {
   box-shadow: 0 0 8px var(--te-orange);
 }
 
-/* Elevator Shaft (Right Side of Building Cutaway) */
 .elevator-shaft {
   width: 166px;
   background: #c5c8cc;
@@ -480,7 +457,6 @@ body {
 .rail-left { left: 14px; }
 .rail-right { right: 44px; }
 
-/* Suspension Cable */
 .cable {
   position: absolute;
   top: 0;
@@ -490,7 +466,6 @@ body {
   left: 73px;
 }
 
-/* Physical Metallic Elevator Car (Matches Reference Schematic Cabin) */
 .elevator-car {
   position: absolute;
   left: 24px;
@@ -593,7 +568,6 @@ body {
   z-index: 1;
 }
 
-/* Orange Glowing Position Indicator Beacon next to Cabin (From Reference Image) */
 .car-orange-beacon {
   position: absolute;
   right: -38px;
@@ -628,7 +602,6 @@ body {
   text-transform: uppercase;
 }
 
-/* ==================== HARDWARE CONTROL POD (RIGHT SIDE OF LEFT PANEL) ==================== */
 .hardware-control-pod {
   background: var(--pod-bg);
   border: 2px solid #383b40;
@@ -645,7 +618,6 @@ body {
     0 8px 18px rgba(0, 0, 0, 0.32);
 }
 
-/* Recessed Dot-Matrix LED Display */
 .led-display-bezel {
   background: #232529;
   padding: 7px;
@@ -667,7 +639,6 @@ body {
   box-shadow: inset 0 0 24px rgba(255, 107, 0, 0.16);
 }
 
-/* Glass diagonal sheen + dot-matrix texture */
 .led-matrix-grid {
   position: absolute;
   inset: 0;
@@ -729,7 +700,6 @@ body {
   text-shadow: 0 0 8px #ff6b00, 0 0 14px #ff6b00;
 }
 
-/* 2-Column Tactile Mechanical Keypad */
 .mech-keypad {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -748,7 +718,6 @@ body {
   transition: all 0.2s ease;
 }
 
-/* Glowing Orange LED Ring Well (Matches Right Column Buttons in Reference Image) */
 .mech-key-well.orange-ring {
   border-color: #d95b00;
   box-shadow:
@@ -818,7 +787,6 @@ body {
   margin-top: 1px;
 }
 
-/* Bottom Mechanical Toggle Switches (DOOR OPEN / DOOR CLOSE) */
 .toggle-switches-row {
   display: flex;
   justify-content: space-around;
@@ -889,7 +857,6 @@ body {
   box-shadow: 0 0 8px var(--te-orange);
 }
 
-/* ==================== RIGHT COLUMN: DFA SIMULATOR & TRANSITION TABLE ==================== */
 .title-badges {
   display: flex;
   align-items: center;
@@ -919,7 +886,6 @@ body {
   box-shadow: 0 0 8px rgba(255, 107, 0, 0.45);
 }
 
-/* Diagram Canvas (Technical Dot Grid on Light Metallic Surface) */
 .diagram-container {
   width: 100%;
   background-color: #d8dade;
@@ -984,7 +950,6 @@ body {
   text-anchor: middle;
 }
 
-/* Glowing Orange Active DFA State Node (Matches Reference q2 Node!) */
 .svg-node.active-state circle.outer-circle {
   fill: #ff7700;
   stroke: #d95300;
@@ -1015,7 +980,6 @@ body {
   font-family: 'Consolas', 'Courier New', monospace;
 }
 
-/* ==================== STATE TRANSITION TABLE (BRAUN TECHNICAL GRID) ==================== */
 .table-wrapper {
   overflow-x: auto;
   border: 1.5px solid #2e3136;
@@ -1069,7 +1033,6 @@ th {
   vertical-align: middle;
 }
 
-/* Active Row Highlight with Glowing Orange Dot (Matches Reference Image!) */
 tr.current-row {
   background: rgba(255, 115, 20, 0.26);
   font-weight: 700;

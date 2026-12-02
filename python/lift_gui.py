@@ -1,15 +1,5 @@
-"""
-Aplikasi GUI Desktop Simulasi Lift Berbasis DFA (Tkinter)
-Tidak memerlukan instalasi library eksternal (bawaan standar Python).
-
-Jalankan dengan:
-    python lift_gui.py
-"""
-
 import tkinter as tk
-from tkinter import ttk, messagebox
-import time
-from lift_dfa import create_elevator_dfa, DFA
+from lift_dfa import create_elevator_dfa
 
 
 class LiftTkinterApp:
@@ -23,8 +13,6 @@ class LiftTkinterApp:
         self.dfa = create_elevator_dfa()
         self.is_animating = False
 
-        # Posisi Y kabin di Canvas
-        # Lantai 3: Y = 60, Lantai 2: Y = 210, Lantai 1: Y = 360
         self.floor_y = {
             3: 60,
             2: 210,
@@ -35,7 +23,6 @@ class LiftTkinterApp:
         self.update_visual_state(initial=True)
 
     def setup_ui(self):
-        # Header
         header = tk.Frame(self.root, bg="#1e293b", pady=10)
         header.pack(fill=tk.X)
 
@@ -57,11 +44,9 @@ class LiftTkinterApp:
         )
         subtitle.pack()
 
-        # Main Body (3 Columns)
         main_frame = tk.Frame(self.root, bg="#0f172a", padx=15, pady=15)
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # 1. SHAFT LIFT (Canvas Kiri)
         shaft_frame = tk.LabelFrame(
             main_frame, text=" Gedung & Kabin Lift ",
             font=("Segoe UI", 10, "bold"), fg="#f8fafc", bg="#1e293b",
@@ -72,10 +57,8 @@ class LiftTkinterApp:
         self.canvas = tk.Canvas(shaft_frame, width=240, height=480, bg="#090d16", highlightthickness=1, highlightbackground="#334155")
         self.canvas.pack()
 
-        # Gambar struktur gedung di canvas
         self.draw_building_structure()
 
-        # 2. CONTROL PANEL (Kolom Tengah)
         ctrl_frame = tk.LabelFrame(
             main_frame, text=" Panel Kontrol (Alfabet Σ) ",
             font=("Segoe UI", 10, "bold"), fg="#f8fafc", bg="#1e293b",
@@ -104,7 +87,6 @@ class LiftTkinterApp:
         self.btn_reset = tk.Button(btn_grid, text="↺ Reset q0", font=("Segoe UI", 10, "bold"), bg="#881337", fg="white", activebackground="#be123c", width=12, height=2, command=self.reset_system)
         self.btn_reset.grid(row=5, column=0, pady=8, padx=4)
 
-        # Batch presets
         preset_box = tk.LabelFrame(ctrl_frame, text="Skenario Pengujian", font=("Segoe UI", 8, "bold"), fg="#94a3b8", bg="#1e293b", padx=6, pady=6)
         preset_box.pack(fill=tk.X, pady=10)
 
@@ -112,7 +94,6 @@ class LiftTkinterApp:
         tk.Button(preset_box, text="⚠ Safety: Buka ➔ Jalan", font=("Segoe UI", 8), bg="#334155", fg="white", command=lambda: self.run_sequence(['OPEN', 'GO_2'])).pack(fill=tk.X, pady=2)
         tk.Button(preset_box, text="▶ Langsung: 1 ➔ 3 ➔ 1", font=("Segoe UI", 8), bg="#334155", fg="white", command=lambda: self.run_sequence(['GO_3', 'OPEN', 'CLOSE', 'GO_1'])).pack(fill=tk.X, pady=2)
 
-        # 3. DFA STATUS, TABLE & LOGS (Kolom Kanan)
         info_frame = tk.LabelFrame(
             main_frame, text=" Status Teori DFA & Trace Eksekusi ",
             font=("Segoe UI", 10, "bold"), fg="#f8fafc", bg="#1e293b",
@@ -120,7 +101,6 @@ class LiftTkinterApp:
         )
         info_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
-        # Status Banner
         status_box = tk.Frame(info_frame, bg="#0f172a", padx=10, pady=8)
         status_box.pack(fill=tk.X, pady=(0, 10))
 
@@ -130,7 +110,6 @@ class LiftTkinterApp:
         self.lbl_accept = tk.Label(status_box, text="Status: ACCEPT STATE (F) - Stabil", font=("Segoe UI", 9, "bold"), fg="#34d399", bg="#0f172a")
         self.lbl_accept.pack(anchor=tk.W)
 
-        # State Matrix
         states_grid = tk.Frame(info_frame, bg="#1e293b")
         states_grid.pack(fill=tk.X, pady=5)
 
@@ -146,21 +125,18 @@ class LiftTkinterApp:
             self.state_widgets[s] = lbl
             states_grid.grid_columnconfigure(c, weight=1)
 
-        # Log Box
         tk.Label(info_frame, text="Riwayat Transisi δ(q, a) ➔ q':", font=("Segoe UI", 9, "bold"), fg="#cbd5e1", bg="#1e293b").pack(anchor=tk.W, pady=(10, 2))
-        
+
         self.log_text = tk.Text(info_frame, bg="#090d16", fg="#a5f3fc", font=("Consolas", 8), height=14, relief=tk.SOLID, bd=1)
         self.log_text.pack(fill=tk.BOTH, expand=True)
         self.log_text.insert(tk.END, "[INITIAL] Lift dimulai pada q0 = L1_CLOSED\n")
 
     def draw_building_structure(self):
-        # Garis pembatas lantai
         for f in [3, 2, 1]:
             y = self.floor_y[f]
             self.canvas.create_line(10, y + 90, 230, y + 90, fill="#334155", dash=(4, 4))
             self.canvas.create_text(30, y + 45, text=f"Lt {f}", fill="#64748b", font=("Segoe UI", 12, "bold"))
 
-        # Gambar kabin lift (kotak luar)
         self.cabin_id = self.canvas.create_rectangle(65, 360, 220, 445, fill="#1e293b", outline="#38bdf8", width=2)
         self.door_l = self.canvas.create_rectangle(70, 365, 142, 440, fill="#475569", outline="#334155")
         self.door_r = self.canvas.create_rectangle(142, 365, 215, 440, fill="#475569", outline="#334155")
@@ -175,7 +151,6 @@ class LiftTkinterApp:
         _, _, next_state = self.dfa.transition(symbol)
         next_floor = int(next_state[1])
 
-        # Logging
         extra = ""
         if prev_state == next_state and symbol.startswith('GO_') and "OPEN" in prev_state:
             extra = " ⚠️ [SAFETY] Pergerakan dicegah: Pintu terbuka!"
@@ -214,7 +189,6 @@ class LiftTkinterApp:
         curr_floor = int(curr_state[1])
         is_open = "OPEN" in curr_state
 
-        # Update Posisi jika inisial
         if initial:
             y = self.floor_y[curr_floor]
             self.canvas.coords(self.cabin_id, 65, y, 220, y + 85)
@@ -222,7 +196,6 @@ class LiftTkinterApp:
             self.canvas.coords(self.door_r, 142, y + 5, 215, y + 80)
             self.canvas.coords(self.cabin_text, 142, y + 42)
 
-        # Update Pintu
         y = self.floor_y[curr_floor]
         if is_open:
             self.canvas.coords(self.door_l, 65, y + 5, 80, y + 80)
@@ -233,14 +206,12 @@ class LiftTkinterApp:
             self.canvas.coords(self.door_r, 142, y + 5, 215, y + 80)
             self.canvas.itemconfig(self.cabin_text, text="👤 TERTUTUP")
 
-        # Update Label
         self.lbl_state.config(text=f"Current State: {curr_state}")
         if self.dfa.is_accepting():
             self.lbl_accept.config(text="Status: ACCEPT STATE (F) - Stabil", fg="#34d399")
         else:
             self.lbl_accept.config(text="Status: NON-ACCEPT (Pintu Terbuka)", fg="#fbbf24")
 
-        # Update State Grid Badges
         for s, widget in self.state_widgets.items():
             if s == curr_state:
                 widget.config(bg="#38bdf8", fg="#0f172a")

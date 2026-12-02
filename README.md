@@ -80,7 +80,6 @@ stateDiagram-v2
         L3_OPEN --> L3_OPEN: GO_1 / GO_2 / GO_3
     }
 
-    %% Transisi Antar Lantai
     L1_CLOSED --> L2_CLOSED: GO_2
     L1_CLOSED --> L3_CLOSED: GO_3
     

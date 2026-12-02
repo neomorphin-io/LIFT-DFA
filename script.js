@@ -1,5 +1,3 @@
-
-// ==================== 1. DEFINISI FORMAL DFA ====================
 const DFA = {
   states: ['L1_CLOSED', 'L1_OPEN', 'L2_CLOSED', 'L2_OPEN', 'L3_CLOSED', 'L3_OPEN'],
   alphabet: ['GO_1', 'GO_2', 'GO_3', 'OPEN', 'CLOSE'],
@@ -14,7 +12,6 @@ const DFA = {
     'L3_OPEN': 'q5'
   },
   transitions: {
-    // Lantai 1
     'L1_CLOSED,OPEN': 'L1_OPEN',
     'L1_CLOSED,CLOSE': 'L1_CLOSED',
     'L1_CLOSED,GO_1': 'L1_CLOSED',
@@ -27,7 +24,6 @@ const DFA = {
     'L1_OPEN,GO_2': 'L1_OPEN',
     'L1_OPEN,GO_3': 'L1_OPEN',
 
-    // Lantai 2
     'L2_CLOSED,OPEN': 'L2_OPEN',
     'L2_CLOSED,CLOSE': 'L2_CLOSED',
     'L2_CLOSED,GO_1': 'L1_CLOSED',
@@ -40,7 +36,6 @@ const DFA = {
     'L2_OPEN,GO_2': 'L2_OPEN',
     'L2_OPEN,GO_3': 'L2_OPEN',
 
-    // Lantai 3
     'L3_CLOSED,OPEN': 'L3_OPEN',
     'L3_CLOSED,CLOSE': 'L3_CLOSED',
     'L3_CLOSED,GO_1': 'L1_CLOSED',
@@ -58,18 +53,16 @@ const DFA = {
 let currentState = DFA.startState;
 let isProcessing = false;
 let isPaused = false;
-let simSpeed = 1; // 1x, 2x, 3x
+let simSpeed = 1;
 let autoTrafficEnabled = false;
 let trafficInterval = null;
 
-// ==================== 2. DATA PENUMPANG ====================
 let passengerIdCounter = 1;
-const passengers = []; // Semua penumpang aktif
+const passengers = [];
 const MAX_CABIN_CAPACITY = 4;
 
 const shirtColors = ['#ff6b00', '#3b82f6', '#10b981', '#eab308', '#6366f1', '#ec4899', '#14b8a6'];
 
-// Posisi visual CSS (bottom) per lantai
 const floorPositions = {
   1: 12,
   2: 172,
@@ -82,7 +75,6 @@ function parseState(state) {
   return { floor, isDoorOpen };
 }
 
-// ==================== 3. EKSEKUSI DFA & UI SYNC ====================
 function executeTransition(symbol) {
   const prevState = currentState;
   const key = `${prevState},${symbol}`;
@@ -119,7 +111,6 @@ function updateUI(prevState, symbol, nextState) {
   const { floor, isDoorOpen } = parseState(nextState);
   const prevInfo = parseState(prevState);
 
-  // 1. Update Posisi Kabin & Pulley
   const car = document.getElementById('elevator-car');
   const pulley = document.getElementById('pulley-wheel');
   const cable = document.getElementById('suspension-cable');
@@ -144,7 +135,6 @@ function updateUI(prevState, symbol, nextState) {
     }
   }
 
-  // 2. Update Pintu
   const doorsWrapper = document.getElementById('doors-wrapper');
   if (doorsWrapper) {
     const doorElems = doorsWrapper.querySelectorAll('.door');
@@ -159,7 +149,6 @@ function updateUI(prevState, symbol, nextState) {
     }
   }
 
-  // 3. Update Cabin Roof LED & Hardware Pod Dot-Matrix LED Screen
   const carLed = document.getElementById('car-led');
   const dir = floor > prevInfo.floor ? '▲' : (floor < prevInfo.floor ? '▼' : '◆');
   if (carLed) {
@@ -178,7 +167,6 @@ function updateUI(prevState, symbol, nextState) {
     ledArrowDown.classList.toggle('lit', floor < prevInfo.floor || isDoorOpen);
   }
 
-  // 4. Update Tactile Keypad Orange LED Rings & Toggle Switch Pins
   ['GO_1', 'GO_2', 'GO_3', 'OPEN', 'CLOSE'].forEach(sym => {
     const well = document.getElementById(`well-${sym}`);
     if (!well) return;
@@ -192,7 +180,6 @@ function updateUI(prevState, symbol, nextState) {
   if (pinOpen) pinOpen.classList.toggle('active', isDoorOpen);
   if (pinClose) pinClose.classList.toggle('active', !isDoorOpen);
 
-  // 5. Update Badge Accept State
   const isAccept = DFA.acceptStates.includes(nextState);
   const badge = document.getElementById('accept-badge');
   if (badge) {
@@ -205,7 +192,6 @@ function updateUI(prevState, symbol, nextState) {
     }
   }
 
-  // 6. Update SVG Nodes and Transition Table Rows
   const colIndexMap = { 'GO_1': 1, 'GO_2': 2, 'GO_3': 3, 'OPEN': 4, 'CLOSE': 5 };
 
   DFA.states.forEach(s => {
@@ -214,7 +200,6 @@ function updateUI(prevState, symbol, nextState) {
       const isCurrent = s === nextState;
       row.classList.toggle('current-row', isCurrent);
 
-      // Clear previous cell highlights
       Array.from(row.cells).forEach(cell => cell.classList.remove('highlighted-cell'));
 
       if (isCurrent && symbol && colIndexMap[symbol] !== undefined) {
@@ -240,13 +225,12 @@ function resetDFA() {
   updateUI(prevState, null, currentState);
 }
 
-// ==================== 4. SISTEM PENUMPANG ====================
 class Passenger {
   constructor(id, fromFloor, toFloor) {
     this.id = id;
     this.fromFloor = fromFloor;
     this.toFloor = toFloor;
-    this.state = 'WAITING'; // 'WAITING', 'RIDING', 'EXITING', 'DONE'
+    this.state = 'WAITING';
     this.color = shirtColors[Math.floor(Math.random() * shirtColors.length)];
     this.elem = this.createDOM();
   }
@@ -288,13 +272,11 @@ function spawnPassenger(from = null, to = null) {
     waitingLine.appendChild(p.elem);
   }
 
-  // Nyalakan tombol panggil di dinding lantai
   const wallBtn = document.getElementById(`wall-btn-${from}`);
   if (wallBtn) wallBtn.classList.add('active');
 
   updateStatsDisplay();
 
-  // Jika simulasi aktif, trigger auto-dispatcher untuk melayani penumpang
   if (!isProcessing && !isPaused) {
     dispatchElevator();
   }
@@ -307,7 +289,6 @@ function checkPassengerBoardingAndExiting() {
   const cabinInterior = document.getElementById('cabin-interior');
   const waitingLine = document.getElementById(`waiting-line-${floor}`);
 
-  // 1. Penumpang turun di lantai tujuan
   const exiting = passengers.filter(p => p.state === 'RIDING' && p.toFloor === floor);
   exiting.forEach(p => {
     p.state = 'EXITING';
@@ -326,7 +307,6 @@ function checkPassengerBoardingAndExiting() {
     }
   });
 
-  // 2. Penumpang naik dari lantai ini jika ada kapasitas
   const currentRiders = passengers.filter(p => p.state === 'RIDING').length;
   let availableSlots = MAX_CABIN_CAPACITY - currentRiders;
 
@@ -338,7 +318,6 @@ function checkPassengerBoardingAndExiting() {
     if (cabinInterior) cabinInterior.appendChild(p.elem);
   }
 
-  // Matikan tombol panggil jika tidak ada lagi yang menunggu di lantai ini
   const remainingWait = passengers.filter(p => p.state === 'WAITING' && p.fromFloor === floor).length;
   if (remainingWait === 0) {
     const wallBtn = document.getElementById(`wall-btn-${floor}`);
@@ -354,7 +333,6 @@ function updateStatsDisplay() {
   if (carCapTag) carCapTag.innerText = `[${ridingCount}/${MAX_CABIN_CAPACITY}]`;
 }
 
-// ==================== 5. AUTO DISPATCHER ====================
 async function dispatchElevator() {
   if (isProcessing || isPaused) return;
 
@@ -399,7 +377,6 @@ async function dispatchElevator() {
   }
 }
 
-// ==================== 6. KONTROL SIMULASI (PLAY/PAUSE/SPEED) ====================
 function togglePlayPause() {
   isPaused = !isPaused;
   const btn = document.getElementById('btn-play-pause');
@@ -436,7 +413,6 @@ function toggleAutoTraffic() {
   }
 }
 
-// ==================== 7. SHORTCUT KEYBOARD ====================
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
 
@@ -456,11 +432,9 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// Inisialisasi awal saat DOM siap
 document.addEventListener('DOMContentLoaded', () => {
   updateUI(DFA.startState, null, DFA.startState);
 
-  // Spawn 2 penumpang awal untuk demo
   setTimeout(() => spawnPassenger(1, 3), 500);
   setTimeout(() => spawnPassenger(2, 1), 1200);
 });

@@ -3,7 +3,6 @@ digraph ElevatorDFA {
     node [fontname="Helvetica", fontsize=11, style=filled, fillcolor="#f8fafc"];
     edge [fontname="Helvetica", fontsize=9, color="#475569"];
 
-    // State Awal (q0)
     __start [shape=none, label="", width=0, height=0];
     __start -> "L1_CLOSED" [label="start", color="#2563eb", penwidth=2];
 
@@ -14,7 +13,6 @@ digraph ElevatorDFA {
     "L3_CLOSED" [shape=doublecircle, color="#10b981", fillcolor="#ecfdf5", penwidth=2];
     "L3_OPEN" [shape=circle, color="#f59e0b", fillcolor="#fffbeb", penwidth=2];
 
-    // Transisi delta
     "L1_CLOSED" -> "L1_CLOSED" [label="CLOSE, GO_1", style=dashed, color="#94a3b8"];
     "L1_CLOSED" -> "L1_OPEN" [label="OPEN"];
     "L1_CLOSED" -> "L2_CLOSED" [label="GO_2"];
